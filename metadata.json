@@ -2,5 +2,7 @@
   "name": "SalonLedger",
   "description": "Salon Operations & Finance Management platform for owners and branch managers with attendance, expenses, staff tips, package incentives, and branch-wise P&L reporting.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

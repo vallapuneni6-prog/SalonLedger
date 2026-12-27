@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Copy, Edit3, KeyRound, Plus, Trash2, UserPlus, Wallet } from 'lucide-react';
+import { Edit3, Plus, Trash2, UserPlus, Wallet } from 'lucide-react';
 import type { Branch, MonthlyOpeningBalance, User } from '../types.ts';
 import { apiRequest } from '../lib/api.ts';
 import { currentMonthKey, formatINR } from '../lib/format.ts';
-import { Button, ConfirmDialog, inputClass, Modal, NoticeBanner, Surface } from './ui.tsx';
+import { Button, ConfirmDialog, NoticeBanner, Surface } from './ui.tsx';
 import { BranchFormModal, ManagerFormModal, OpeningBalanceModal } from './OwnerModals.tsx';
 
 export function BranchesView({
@@ -22,8 +22,6 @@ export function BranchesView({
   const [openingBalanceModal, setOpeningBalanceModal] = useState(false);
   const [openingBalanceBranchId, setOpeningBalanceBranchId] = useState<string | null>(null);
   const [openingBalances, setOpeningBalances] = useState<Map<string, MonthlyOpeningBalance>>(new Map());
-  const [resetResult, setResetResult] = useState<{ email: string; token: string; expiresAt: string } | null>(null);
-  const [regenResult, setRegenResult] = useState<{ fullName: string; username: string; password: string } | null>(null);
   const [deleteBranchTarget, setDeleteBranchTarget] = useState<Branch | null>(null);
   const [deleteManagerTarget, setDeleteManagerTarget] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -67,33 +65,6 @@ export function BranchesView({
     }
   };
 
-  const issueResetToken = async (target: User) => {
-    setError(null);
-    try {
-      const res = await apiRequest<{ resetToken: string; expiresAt: string; email: string }>(
-        `/api/users/${target.id}/reset-token`,
-        { method: 'POST' }
-      );
-      setResetResult({ email: res.email, token: res.resetToken, expiresAt: res.expiresAt });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not issue reset token.');
-    }
-  };
-
-  const regenerateCredentials = async (target: User) => {
-    setError(null);
-    try {
-      const res = await apiRequest<{ username: string; password: string }>(
-        `/api/users/${target.id}/regenerate-credentials`,
-        { method: 'POST' }
-      );
-      setRegenResult({ fullName: target.fullName, username: res.username, password: res.password });
-      await onReload();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not generate new credentials.');
-    }
-  };
-
   const confirmDeleteBranch = async () => {
     if (!deleteBranchTarget) return;
     setError(null);
@@ -128,7 +99,7 @@ export function BranchesView({
         <div>
           <h2 className="text-lg font-semibold text-[#111827]">Branches &amp; Managers</h2>
           <p className="text-xs text-[#6B7280]">
-            Add salon branches with targets, then add managers assigned to each branch. Manager targets sync automatically from the branch target.
+            Add salon branches with targets, then register each manager&rsquo;s individual Google email to grant branch-scoped access.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -245,7 +216,7 @@ export function BranchesView({
         <div className="px-5 py-4 border-b border-[#E5E7EB]">
           <h3 className="text-sm font-semibold text-[#111827]">Branch Managers</h3>
           <p className="text-xs text-[#6B7280]">
-            View manager salary, assigned branch, and synced target.
+            Each manager signs in with their own registered Google email address and can only access their assigned branch.
           </p>
         </div>
         {managers.length === 0 ? (
@@ -257,7 +228,7 @@ export function BranchesView({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#6B7280]">
-                  <th className="px-5 py-3">Name</th>
+                  <th className="px-5 py-3">Name &amp; Google Login</th>
                   <th className="px-4 py-3">Mobile</th>
                   <th className="px-4 py-3">Branch</th>
                   <th className="px-4 py-3 text-right">Salary</th>
@@ -276,9 +247,7 @@ export function BranchesView({
                     <tr key={m.id} className="hover:bg-[#F8FAFC]">
                       <td className="px-5 py-3">
                         <div className="font-medium text-[#111827] whitespace-nowrap">{m.fullName}</div>
-                        <div className="text-xs font-mono text-[#6B7280]">
-                          {m.username ? `@${m.username}` : m.email}
-                        </div>
+                        <div className="text-xs font-mono text-[#6B7280]">{m.email}</div>
                       </td>
                       <td className="px-4 py-3 text-xs font-mono text-[#4B5563] whitespace-nowrap">
                         {m.mobile || '—'}
@@ -309,13 +278,6 @@ export function BranchesView({
                           >
                             <Edit3 className="h-3.5 w-3.5" />
                             Edit
-                          </Button>
-                          <Button size="sm" variant="ghost" onClick={() => regenerateCredentials(m)}>
-                            <KeyRound className="h-3.5 w-3.5" />
-                            New Login
-                          </Button>
-                          <Button size="sm" variant="ghost" onClick={() => issueResetToken(m)}>
-                            Reset
                           </Button>
                           <button
                             type="button"
@@ -360,85 +322,6 @@ export function BranchesView({
         onSaved={handleSaved}
       />
 
-      {/* Regenerated Credentials Modal */}
-      <Modal
-        open={Boolean(regenResult)}
-        title="New Manager Credentials"
-        description="Save or share these credentials now. The password will not be shown again."
-        onClose={() => setRegenResult(null)}
-        maxWidthClass="max-w-md"
-      >
-        {regenResult ? (
-          <div className="space-y-4">
-            <div className="rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-4 space-y-2 text-xs">
-              <p className="font-medium text-[#166534]">{regenResult.fullName}</p>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-[#4B5563]">Username</span>
-                <span className="font-mono font-semibold text-[#111827] select-all">
-                  {regenResult.username}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-[#4B5563]">Password</span>
-                <span className="font-mono font-semibold text-[#111827] select-all">
-                  {regenResult.password}
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() =>
-                  navigator.clipboard?.writeText(
-                    `Username: ${regenResult.username}\nPassword: ${regenResult.password}`
-                  )
-                }
-              >
-                <Copy className="h-4 w-4" />
-                Copy
-              </Button>
-              <Button size="sm" onClick={() => setRegenResult(null)}>
-                Done
-              </Button>
-            </div>
-          </div>
-        ) : null}
-      </Modal>
-
-      {/* Reset Token Modal */}
-      <Modal
-        open={Boolean(resetResult)}
-        title="One-Time Password Reset Token"
-        description="Share this token securely with the manager. It expires in 1 hour."
-        onClose={() => setResetResult(null)}
-        maxWidthClass="max-w-md"
-      >
-        {resetResult ? (
-          <div className="space-y-4">
-            <p className="text-xs text-[#4B5563]">Account: {resetResult.email}</p>
-            <div className="flex items-center gap-2">
-              <input
-                readOnly
-                value={resetResult.token}
-                className={`${inputClass} font-mono text-xs bg-[#F8FAFC]`}
-              />
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => navigator.clipboard?.writeText(resetResult.token)}
-              >
-                <Copy className="h-4 w-4" />
-                Copy
-              </Button>
-            </div>
-            <div className="flex justify-end">
-              <Button onClick={() => setResetResult(null)}>Done</Button>
-            </div>
-          </div>
-        ) : null}
-      </Modal>
-
       <ConfirmDialog
         open={Boolean(deleteBranchTarget)}
         title="Delete branch?"
@@ -458,7 +341,7 @@ export function BranchesView({
         title="Delete manager?"
         message={
           deleteManagerTarget
-            ? `Permanently delete manager "${deleteManagerTarget.fullName}" and revoke their login access? Their assigned branch will become unassigned.`
+            ? `Permanently delete manager "${deleteManagerTarget.fullName}" and revoke their Google login access? Their assigned branch will become unassigned.`
             : ''
         }
         confirmLabel="Delete Manager"

@@ -26,6 +26,7 @@ import {
   roundMoney,
   sanitizeUser,
   saveDb,
+  syncManagerStaffRecord,
   type StoredUser,
   uuid,
 } from './server/store.ts';
@@ -82,7 +83,7 @@ async function startServer() {
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '1mb' }));
 
-  const allowDemoLogin = process.env['ALLOW_DEMO_LOGIN'] !== 'false';
+  const allowDemoLogin = false;
 
   // Public Auth Status & Bootstrap Check
   app.get('/api/auth/status', (_req, res) => {
@@ -492,7 +493,7 @@ async function startServer() {
     };
     syncManagerTargetFromBranches(db, newUser);
     db.users.push(newUser);
-    // Sync manager assignment on branches
+    // Sync manager assignment on branches and Staff Directory (for attendance & monthly salary)
     if (newUser.role === 'MANAGER') {
       for (const bid of validBranches) {
         const br = db.branches.find((b) => b.id === bid);
@@ -501,6 +502,7 @@ async function startServer() {
           br.updatedAt = now;
         }
       }
+      syncManagerStaffRecord(db, newUser);
     }
     logAudit(db, {
       entityType: 'users',
@@ -605,6 +607,9 @@ async function startServer() {
       target.isActive = parsed.data.isActive;
     }
     target.updatedAt = new Date().toISOString();
+    if (target.role === 'MANAGER') {
+      syncManagerStaffRecord(db, target);
+    }
     logAudit(db, {
       entityType: 'users',
       entityId: target.id,
@@ -647,6 +652,22 @@ async function startServer() {
       if (br.managerUserId === removed.id) {
         br.managerUserId = null;
         br.updatedAt = now;
+      }
+    }
+    // Remove linked manager staff record if no history references it; otherwise deactivate to preserve past payroll
+    const linkedStaffIdx = db.staff.findIndex((s) => s.userId === removed.id);
+    if (linkedStaffIdx !== -1) {
+      const linkedStaff = db.staff[linkedStaffIdx];
+      const hasHistory =
+        db.attendance.some((a) => a.staffId === linkedStaff.id) ||
+        db.staffTips.some((t) => t.staffId === linkedStaff.id) ||
+        db.packageIncentives.some((p) => p.staffId === linkedStaff.id);
+      if (hasHistory) {
+        linkedStaff.isActive = false;
+        linkedStaff.userId = null;
+        linkedStaff.updatedAt = now;
+      } else {
+        db.staff.splice(linkedStaffIdx, 1);
       }
     }
     logAudit(db, {
@@ -759,6 +780,7 @@ async function startServer() {
           mgr.branchIds.push(branch.id);
         }
         syncManagerTargetFromBranches(db, mgr);
+        syncManagerStaffRecord(db, mgr);
       }
     }
     logAudit(db, {
@@ -825,6 +847,7 @@ async function startServer() {
     for (const u of db.users) {
       if (u.role === 'MANAGER' && (u.branchIds.includes(branch.id) || branch.managerUserId === u.id)) {
         syncManagerTargetFromBranches(db, u);
+        syncManagerStaffRecord(db, u);
       }
     }
     branch.updatedAt = new Date().toISOString();
@@ -1001,6 +1024,17 @@ async function startServer() {
     member.incentivePct = DEFAULT_INCENTIVE_PCT;
     if (parsed.data.isActive !== undefined) member.isActive = parsed.data.isActive;
     member.updatedAt = new Date().toISOString();
+
+    // Keep linked Manager account synced when edited from Staff Directory
+    if (member.userId) {
+      const linkedUser = db.users.find((u) => u.id === member.userId);
+      if (linkedUser && linkedUser.role === 'MANAGER') {
+        linkedUser.fullName = member.fullName;
+        linkedUser.mobile = member.phone;
+        linkedUser.salary = member.monthlySalary;
+        linkedUser.updatedAt = member.updatedAt;
+      }
+    }
 
     logAudit(db, {
       entityType: 'staff',

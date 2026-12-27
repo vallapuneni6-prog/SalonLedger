@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Copy, KeyRound } from 'lucide-react';
 import type { Branch, MonthlyOpeningBalance, User } from '../types.ts';
 import { apiRequest } from '../lib/api.ts';
 import { currentMonthKey, formatINR } from '../lib/format.ts';
@@ -131,18 +130,6 @@ export function BranchFormModal({
   );
 }
 
-function suggestUsername(fullName: string, mobile: string): string {
-  const slug =
-    fullName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '.')
-      .replace(/^\.+|\.+$/g, '')
-      .slice(0, 20);
-  if (!slug) return '';
-  const digits = mobile.replace(/\D/g, '').slice(-4);
-  return `${slug}${digits ? `.${digits}` : ''}`;
-}
-
 export function ManagerFormModal({
   open,
   branches,
@@ -157,20 +144,11 @@ export function ManagerFormModal({
   onSaved: (message: string) => Promise<void>;
 }) {
   const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
   const [mobile, setMobile] = useState('');
   const [salary, setSalary] = useState('');
   const [branchId, setBranchId] = useState('');
   const [isActive, setIsActive] = useState(true);
-  const [generateCreds, setGenerateCreds] = useState(true);
-  const [username, setUsername] = useState('');
-  const [usernameTouched, setUsernameTouched] = useState(false);
-  const [customPassword, setCustomPassword] = useState('');
-  const [createdCreds, setCreatedCreds] = useState<{
-    fullName: string;
-    username: string;
-    password: string;
-  } | null>(null);
-  const [copied, setCopied] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -179,50 +157,26 @@ export function ManagerFormModal({
   useEffect(() => {
     if (!open) return;
     setError(null);
-    setCreatedCreds(null);
-    setCopied(false);
-    setUsernameTouched(false);
-    setCustomPassword('');
     if (editingManager) {
       setFullName(editingManager.fullName);
+      setEmail(editingManager.email);
       setMobile(editingManager.mobile ?? '');
       setSalary(editingManager.salary !== undefined ? String(editingManager.salary) : '');
       setBranchId(editingManager.branchIds[0] ?? branches[0]?.id ?? '');
-      setUsername(editingManager.username ?? '');
-      setGenerateCreds(false);
       setIsActive(editingManager.isActive);
     } else {
       setFullName('');
+      setEmail('');
       setMobile('');
       setSalary('');
       const firstActive = branches.find((b) => b.isActive) ?? branches[0];
       setBranchId(firstActive?.id ?? '');
-      setUsername('');
-      setGenerateCreds(true);
       setIsActive(true);
     }
   }, [open, editingManager, branches]);
 
-  useEffect(() => {
-    if (!editingManager && generateCreds && !usernameTouched) {
-      setUsername(suggestUsername(fullName, mobile));
-    }
-  }, [fullName, mobile, editingManager, generateCreds, usernameTouched]);
-
   const selectedBranch = branches.find((b) => b.id === branchId) ?? null;
   const branchTarget = selectedBranch ? selectedBranch.target ?? 0 : 0;
-
-  const handleCopyCreds = async () => {
-    if (!createdCreds) return;
-    const text = `Manager: ${createdCreds.fullName}\nUsername: ${createdCreds.username}\nPassword: ${createdCreds.password}`;
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Ignore clipboard failure
-    }
-  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -231,6 +185,12 @@ export function ManagerFormModal({
     try {
       if (!branchId) {
         setError('Please add a branch first and select one for this manager.');
+        setSaving(false);
+        return;
+      }
+      const normalizedEmail = email.trim().toLowerCase();
+      if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+        setError('Please enter a valid Google email address for this manager.');
         setSaving(false);
         return;
       }
@@ -245,7 +205,7 @@ export function ManagerFormModal({
           method: 'PATCH',
           body: JSON.stringify({
             fullName: fullName.trim(),
-            username: username.trim() || undefined,
+            email: normalizedEmail,
             mobile: mobile.trim(),
             salary: numericSalary,
             branchIds: [branchId],
@@ -253,20 +213,15 @@ export function ManagerFormModal({
           }),
         });
         await onSaved(
-          `Updated manager ${fullName.trim()} — ${selectedBranch?.name ?? 'Branch'} (Target: ${formatINR(branchTarget)}).`
+          `Updated manager ${fullName.trim()} (${normalizedEmail}) — ${selectedBranch?.name ?? 'Branch'}.`
         );
         onClose();
       } else {
-        const res = await apiRequest<{
-          user: User;
-          generatedCredentials?: { username: string; password: string };
-        }>('/api/users', {
+        await apiRequest<{ user: User }>('/api/users', {
           method: 'POST',
           body: JSON.stringify({
             fullName: fullName.trim(),
-            username: username.trim() || undefined,
-            password: customPassword.trim() || undefined,
-            generateCredentials: generateCreds,
+            email: normalizedEmail,
             mobile: mobile.trim(),
             salary: numericSalary,
             role: 'MANAGER',
@@ -274,17 +229,9 @@ export function ManagerFormModal({
           }),
         });
         await onSaved(
-          `Added manager ${fullName.trim()} — ${selectedBranch?.name ?? 'Branch'} (Target: ${formatINR(branchTarget)}).`
+          `Added manager ${fullName.trim()} (${normalizedEmail}). They can now sign in with their Google account.`
         );
-        if (res.generatedCredentials) {
-          setCreatedCreds({
-            fullName: fullName.trim(),
-            username: res.generatedCredentials.username,
-            password: res.generatedCredentials.password,
-          });
-        } else {
-          onClose();
-        }
+        onClose();
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to save manager.');
@@ -293,55 +240,11 @@ export function ManagerFormModal({
     }
   };
 
-  if (createdCreds) {
-    return (
-      <Modal
-        open={open}
-        title="Manager Login Credentials"
-        description="Save or share these credentials now. For security, the password will not be shown again."
-        onClose={onClose}
-        maxWidthClass="max-w-md"
-      >
-        <div className="space-y-4">
-          <div className="rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] p-4 space-y-3">
-            <div className="flex items-center gap-2 text-xs font-medium text-[#166534]">
-              <KeyRound className="h-4 w-4" />
-              <span>Account created for {createdCreds.fullName}</span>
-            </div>
-            <div className="space-y-2 text-xs">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-[#4B5563]">Username</span>
-                <span className="font-mono font-semibold text-[#111827] select-all">
-                  {createdCreds.username}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-[#4B5563]">Password</span>
-                <span className="font-mono font-semibold text-[#111827] select-all">
-                  {createdCreds.password}
-                </span>
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center justify-between gap-2 pt-1">
-            <Button variant="secondary" size="sm" onClick={handleCopyCreds}>
-              {copied ? <Check className="h-4 w-4 text-[#15803D]" /> : <Copy className="h-4 w-4" />}
-              {copied ? 'Copied' : 'Copy Credentials'}
-            </Button>
-            <Button size="sm" onClick={onClose}>
-              Done
-            </Button>
-          </div>
-        </div>
-      </Modal>
-    );
-  }
-
   return (
     <Modal
       open={open}
       title={editingManager ? `Edit Manager — ${editingManager.fullName}` : 'Add Manager'}
-      description="Assign a manager to a branch. Target automatically matches the selected branch target."
+      description="Register the manager's Google email address so they can sign in individually for their assigned branch."
       onClose={onClose}
       maxWidthClass="max-w-md"
     >
@@ -361,6 +264,21 @@ export function ManagerFormModal({
             onChange={(e) => setFullName(e.target.value)}
             placeholder="e.g. Rahul Sharma"
             className={inputClass}
+          />
+        </Field>
+        <Field
+          label="Google Email (Login ID)"
+          htmlFor="om-mgr-email"
+          hint="The manager must sign in using this exact Google account."
+        >
+          <input
+            id="om-mgr-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="e.g. rahul.sharma@gmail.com"
+            className={`${inputClass} font-mono`}
           />
         </Field>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -427,73 +345,16 @@ export function ManagerFormModal({
           />
         </Field>
 
-        {!editingManager ? (
-          <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-3.5 space-y-3">
-            <label className="flex items-center gap-2 text-xs font-medium text-[#111827] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={generateCreds}
-                onChange={(e) => setGenerateCreds(e.target.checked)}
-              />
-              Generate username &amp; password for this manager
-            </label>
-            {generateCreds ? (
-              <div className="space-y-3">
-                <Field label="Username" htmlFor="om-mgr-username">
-                  <input
-                    id="om-mgr-username"
-                    type="text"
-                    required
-                    minLength={3}
-                    value={username}
-                    onChange={(e) => {
-                      setUsernameTouched(true);
-                      setUsername(e.target.value);
-                    }}
-                    placeholder="e.g. rahul.sharma.2345"
-                    className={`${inputClass} font-mono`}
-                  />
-                </Field>
-                <Field
-                  label="Password (optional)"
-                  htmlFor="om-mgr-password"
-                  hint="Leave blank to auto-generate a secure password, or enter at least 8 characters."
-                >
-                  <input
-                    id="om-mgr-password"
-                    type="text"
-                    minLength={8}
-                    value={customPassword}
-                    onChange={(e) => setCustomPassword(e.target.value)}
-                    placeholder="Auto-generated on save"
-                    className={`${inputClass} font-mono`}
-                  />
-                </Field>
-              </div>
-            ) : null}
-          </div>
-        ) : (
-          <>
-            <Field label="Username" htmlFor="om-mgr-edit-username">
-              <input
-                id="om-mgr-edit-username"
-                type="text"
-                minLength={3}
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                className={`${inputClass} font-mono`}
-              />
-            </Field>
-            <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-              />
-              Active manager account
-            </label>
-          </>
-        )}
+        {editingManager ? (
+          <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={isActive}
+              onChange={(e) => setIsActive(e.target.checked)}
+            />
+            Active manager login access
+          </label>
+        ) : null}
 
         <div className="flex justify-end gap-2 pt-2">
           <Button variant="secondary" onClick={onClose} disabled={saving}>

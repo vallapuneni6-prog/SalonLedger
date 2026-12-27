@@ -1,0 +1,441 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Trusted marker document granting Owner privileges for Firestore RBAC.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified email of the Owner account."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["OWNER"],
+          "description": "Fixed role marker."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin marker was created."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "AppConfig": {
+      "title": "AppConfig",
+      "description": "Workspace initialization sentinel preventing repeated seeding.",
+      "type": "object",
+      "properties": {
+        "initialized": {
+          "type": "boolean",
+          "description": "Whether default categories and incentive settings were initialized."
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["initialized", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "User": {
+      "title": "User",
+      "description": "Owner or Branch Manager profile (contains PII: email and mobile).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "maxLength": 64 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "mobile": { "type": "string", "maxLength": 32 },
+        "salary": { "type": "number" },
+        "target": { "type": "number" },
+        "role": { "type": "string", "enum": ["OWNER", "MANAGER"] },
+        "branchIds": { "type": "array", "description": "Assigned branch IDs (max 50)." },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "email", "fullName", "role", "branchIds", "isActive", "createdAt", "updatedAt"]
+    },
+    "Branch": {
+      "title": "Branch",
+      "description": "Salon branch location with monthly target and assigned manager.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "code": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "location": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 240 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "target": { "type": "number" },
+        "managerUserId": { "type": "string", "maxLength": 128 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "code", "target", "isActive", "createdAt", "updatedAt"]
+    },
+    "StaffMember": {
+      "title": "StaffMember",
+      "description": "Staff directory entry (including synced Branch Managers).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "roleTitle": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "email": { "type": "string", "maxLength": 160 },
+        "joiningDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "monthlySalary": { "type": "number" },
+        "incentivePct": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "branchId", "fullName", "roleTitle", "joiningDate", "monthlySalary", "incentivePct", "isActive", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily staff attendance status and overtime hours.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "attendanceDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "status": { "type": "string", "enum": ["Present", "WeekOFF", "Leave"] },
+        "otHours": { "type": "number" },
+        "otIncentive": { "type": "number" },
+        "checkIn": { "type": "string", "maxLength": 16 },
+        "checkOut": { "type": "string", "maxLength": 16 },
+        "remarks": { "type": "string", "maxLength": 300 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "branchId", "staffId", "attendanceDate", "status", "createdAt", "updatedAt"]
+    },
+    "ExpenseCategory": {
+      "title": "ExpenseCategory",
+      "description": "Categorization rules for salon operating expenses.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "isDefault": { "type": "boolean" },
+        "pnlGroup": {
+          "type": "string",
+          "enum": ["Rent", "Electricity", "Water", "Staff Salaries", "Staff Incentives", "Products", "Maintenance", "Marketing", "Other Expenses", "Staff Advances", "Owner Withdrawals"]
+        },
+        "isOperatingExpense": { "type": "boolean" },
+        "allowedRole": { "type": "string", "enum": ["OWNER", "MANAGER"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "name", "isDefault", "pnlGroup", "isOperatingExpense", "allowedRole", "createdAt", "updatedAt"]
+    },
+    "ExpenseRecord": {
+      "title": "ExpenseRecord",
+      "description": "Branch operating or non-operating expense entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "expenseDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["Cash", "UPI", "Card", "Bank"] },
+        "billAttachmentName": { "type": "string", "maxLength": 160 },
+        "billAttachmentUrl": { "type": "string", "maxLength": 512 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "branchId", "categoryId", "expenseDate", "description", "amount", "paymentMode", "createdAt", "updatedAt"]
+    },
+    "StaffTipRecord": {
+      "title": "StaffTipRecord",
+      "description": "Customer tip recorded for a staff member.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "tipDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "amount": { "type": "number" },
+        "paymentMode": { "type": "string", "enum": ["Cash", "UPI", "Card", "Bank"] },
+        "remarks": { "type": "string", "maxLength": 240 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "branchId", "staffId", "tipDate", "amount", "paymentMode", "createdAt", "updatedAt"]
+    },
+    "IncentiveSetting": {
+      "title": "IncentiveSetting",
+      "description": "Default package incentive percentage (5%).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "staffId": { "type": "string", "maxLength": 128 },
+        "defaultPercentage": { "type": "number" },
+        "effectiveFrom": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "defaultPercentage", "effectiveFrom", "createdAt", "updatedAt"]
+    },
+    "PackageIncentiveRecord": {
+      "title": "PackageIncentiveRecord",
+      "description": "Package sale commission entry calculated at 5% default.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "staffId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "saleDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "customerName": { "type": "string", "maxLength": 120 },
+        "packageName": { "type": "string", "maxLength": 160 },
+        "externalRefId": { "type": "string", "maxLength": 80 },
+        "packageValue": { "type": "number" },
+        "incentivePctSnapshot": { "type": "number" },
+        "incentiveAmount": { "type": "number" },
+        "syncSource": { "type": "string", "enum": ["manual", "package_system"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "branchId", "staffId", "saleDate", "packageValue", "incentivePctSnapshot", "incentiveAmount", "syncSource", "createdAt", "updatedAt"]
+    },
+    "DailySaleRecord": {
+      "title": "DailySaleRecord",
+      "description": "Daily sales summary with cash, card, and auto-calculated UPI payments.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "saleDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "totalSale": { "type": "number" },
+        "cashReceived": { "type": "number" },
+        "cardPayment": { "type": "number" },
+        "upiPayment": { "type": "number" },
+        "remarks": { "type": "string", "maxLength": 240 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "branchId", "saleDate", "totalSale", "cashReceived", "cardPayment", "upiPayment", "createdAt", "updatedAt"]
+    },
+    "MonthlyOpeningBalance": {
+      "title": "MonthlyOpeningBalance",
+      "description": "Opening cash counter balance per branch per month.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "pattern": "^\\d{4}-\\d{2}$" },
+        "amount": { "type": "number" },
+        "remarks": { "type": "string", "maxLength": 240 },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "branchId", "monthKey", "amount", "createdAt", "updatedAt"]
+    },
+    "PnLManualExpense": {
+      "title": "PnLManualExpense",
+      "description": "Owner-entered monthly operating expenses per branch.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "monthKey": { "type": "string", "pattern": "^\\d{4}-\\d{2}$" },
+        "rent": { "type": "number" },
+        "maintenance": { "type": "number" },
+        "royalty": { "type": "number" },
+        "powerBill": { "type": "number" },
+        "marketing": { "type": "number" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "branchId", "monthKey", "rent", "maintenance", "royalty", "powerBill", "marketing", "createdAt", "updatedAt"]
+    },
+    "SavedPnLReport": {
+      "title": "SavedPnLReport",
+      "description": "Finalized monthly Profit & Loss report snapshot per branch.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchName": { "type": "string", "maxLength": 120 },
+        "monthKey": { "type": "string", "pattern": "^\\d{4}-\\d{2}$" },
+        "startDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "endDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "hasValidatedRevenue": { "type": "boolean" },
+        "totalRevenue": { "type": "number" },
+        "rent": { "type": "number" },
+        "maintenance": { "type": "number" },
+        "royalty": { "type": "number" },
+        "salaries": { "type": "number" },
+        "baseSalaries": { "type": "number" },
+        "otIncentives": { "type": "number" },
+        "incentives": { "type": "number" },
+        "packageIncentives": { "type": "number" },
+        "staffTips": { "type": "number" },
+        "powerBill": { "type": "number" },
+        "products": { "type": "number" },
+        "marketing": { "type": "number" },
+        "salonExpenses": { "type": "number" },
+        "totalOperatingExpenses": { "type": "number" },
+        "operatingProfit": { "type": "number" },
+        "operatingMarginPct": { "type": "number" },
+        "staffAdvances": { "type": "number" },
+        "ownerWithdrawals": { "type": "number" },
+        "packageCollections": { "type": "number" },
+        "packageRedemptions": { "type": "number" },
+        "outstandingPackageObligations": { "type": "number" },
+        "runByUserId": { "type": "string", "maxLength": 128 },
+        "runByName": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "branchId", "branchName", "monthKey", "startDate", "endDate", "hasValidatedRevenue", "totalRevenue", "rent", "maintenance", "royalty", "salaries", "incentives", "powerBill", "products", "marketing", "salonExpenses", "totalOperatingExpenses", "runByUserId", "runByName", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable record of changes across salon operations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entityType": { "type": "string", "maxLength": 64 },
+        "entityId": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "enum": ["CREATE", "UPDATE", "DELETE", "LOGIN", "AUTH_CHANGE"] },
+        "branchId": { "type": "string", "maxLength": 128 },
+        "actorUserId": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ownerUid", "entityType", "entityId", "action", "actorUserId", "actorName", "summary", "createdAt"]
+    },
+    "ManagerAccess": {
+      "title": "ManagerAccess",
+      "description": "Email-keyed access grant linking a verified Manager Google email to their owner tenant and assigned branches.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "branchIds": { "type": "array", "description": "Assigned branch IDs (max 50)." },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "userId", "ownerUid", "branchIds", "isActive", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Trusted admin marker doc for the verified Owner."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/AppConfig" },
+      "description": "One-time workspace initialization sentinel."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Owner and Branch Manager accounts (contains PII)."
+    },
+    "/branches/{branchId}": {
+      "schema": { "$ref": "#/entities/Branch" },
+      "description": "Salon branches."
+    },
+    "/staff/{staffId}": {
+      "schema": { "$ref": "#/entities/StaffMember" },
+      "description": "Staff directory including synced Branch Managers."
+    },
+    "/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "Daily attendance and OT records."
+    },
+    "/expenseCategories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ExpenseCategory" },
+      "description": "Expense category definitions."
+    },
+    "/expenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/ExpenseRecord" },
+      "description": "Branch expenses."
+    },
+    "/staffTips/{tipId}": {
+      "schema": { "$ref": "#/entities/StaffTipRecord" },
+      "description": "Staff tips."
+    },
+    "/incentiveSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/IncentiveSetting" },
+      "description": "Default incentive percentage settings."
+    },
+    "/packageIncentives/{recordId}": {
+      "schema": { "$ref": "#/entities/PackageIncentiveRecord" },
+      "description": "Package sale incentives."
+    },
+    "/dailySales/{saleId}": {
+      "schema": { "$ref": "#/entities/DailySaleRecord" },
+      "description": "Daily sales with cash, card, and UPI totals."
+    },
+    "/monthlyOpeningBalances/{balanceId}": {
+      "schema": { "$ref": "#/entities/MonthlyOpeningBalance" },
+      "description": "Monthly opening cash balances."
+    },
+    "/pnlManualExpenses/{entryId}": {
+      "schema": { "$ref": "#/entities/PnLManualExpense" },
+      "description": "Owner-entered manual monthly P&L expenses."
+    },
+    "/savedPnLReports/{reportId}": {
+      "schema": { "$ref": "#/entities/SavedPnLReport" },
+      "description": "Finalized monthly P&L report snapshots."
+    },
+    "/auditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable operational audit logs."
+    },
+    "/managerAccess/{emailId}": {
+      "schema": { "$ref": "#/entities/ManagerAccess" },
+      "description": "Email-keyed access lookup enabling individual Manager Google Sign-In with branch-scoped RBAC."
+    }
+  }
+}

@@ -4,6 +4,8 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { auth } from './firebase.ts';
 import type {
   AppSection,
   Branch,
@@ -13,6 +15,10 @@ import type {
   User,
 } from './types.ts';
 import { apiRequest, setMemoryToken } from './lib/api.ts';
+import {
+  resetFirestoreSession,
+  resolveAuthenticatedSession,
+} from './lib/firestoreBackend.ts';
 import { AppShell } from './components/AppShell.tsx';
 import { AttendanceView } from './components/AttendanceView.tsx';
 import { AuthScreen } from './components/AuthScreen.tsx';
@@ -37,9 +43,10 @@ interface WorkspacePayload {
 }
 
 export default function App() {
+  const [authReady, setAuthReady] = useState(false);
   const [booting, setBooting] = useState(true);
-  const [needsInitialSetup, setNeedsInitialSetup] = useState(false);
-  const [allowDemoLogin, setAllowDemoLogin] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [signedInEmail, setSignedInEmail] = useState<string | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [workspace, setWorkspace] = useState<WorkspacePayload | null>(null);
   const [section, setSection] = useState<AppSection>('dashboard');
@@ -52,58 +59,67 @@ export default function App() {
     setUser(payload.user);
   }, []);
 
+  const hydrateSessionWorkspace = useCallback(async () => {
+    setAuthError(null);
+    await resolveAuthenticatedSession();
+    await loadWorkspace();
+    setSection('dashboard');
+  }, [loadWorkspace]);
+
   useEffect(() => {
     let active = true;
-    const init = async () => {
-      try {
-        const status = await apiRequest<{
-          needsInitialSetup: boolean;
-          allowDemoLogin?: boolean;
-        }>('/api/auth/status');
-        if (!active) return;
-        setNeedsInitialSetup(status.needsInitialSetup);
-        setAllowDemoLogin(Boolean(status.allowDemoLogin));
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      if (!active) return;
+      setAuthReady(true);
 
-        if (!status.needsInitialSetup) {
-          try {
-            const payload = await apiRequest<WorkspacePayload>('/api/workspace');
-            if (!active) return;
-            setWorkspace(payload);
-            setUser(payload.user);
-          } catch {
-            // Not signed in yet — show sign in screen
-          }
-        }
+      if (!firebaseUser) {
+        resetFirestoreSession();
+        setSignedInEmail(null);
+        setAuthError(null);
+        setUser(null);
+        setWorkspace(null);
+        setBooting(false);
+        return;
+      }
+
+      setSignedInEmail(firebaseUser.email);
+      try {
+        await hydrateSessionWorkspace();
+      } catch (err) {
+        resetFirestoreSession();
+        setUser(null);
+        setWorkspace(null);
+        setAuthError(
+          err instanceof Error
+            ? err.message
+            : 'This Google account is not authorized to access SalonLedger.'
+        );
       } finally {
         if (active) setBooting(false);
       }
-    };
-    init();
+    });
+
     return () => {
       active = false;
+      unsubscribe();
     };
-  }, []);
-
-  const handleAuthenticated = async (authedUser: User) => {
-    setUser(authedUser);
-    setNeedsInitialSetup(false);
-    setSection('dashboard');
-    await loadWorkspace();
-  };
+  }, [hydrateSessionWorkspace]);
 
   const handleSignOut = async () => {
     try {
       await apiRequest('/api/auth/logout', { method: 'POST' });
     } catch {
-      // Ignore network issues on logout
+      // Ignore cleanup errors
     }
+    resetFirestoreSession();
     setMemoryToken(null);
+    await signOut(auth);
     setUser(null);
     setWorkspace(null);
     setSection('dashboard');
   };
 
-  if (booting) {
+  if (!authReady || booting) {
     return (
       <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
         <p className="text-sm text-[#4B5563]">Loading SalonLedger…</p>
@@ -114,9 +130,9 @@ export default function App() {
   if (!user || !workspace) {
     return (
       <AuthScreen
-        needsInitialSetup={needsInitialSetup}
-        allowDemoLogin={allowDemoLogin}
-        onAuthenticated={handleAuthenticated}
+        onSignedIn={hydrateSessionWorkspace}
+        externalError={authError}
+        signedInEmail={signedInEmail}
       />
     );
   }
@@ -251,10 +267,8 @@ export default function App() {
   return (
     <AppShell
       user={user}
-      allowDemoLogin={allowDemoLogin}
       activeSection={section}
       onSelectSection={setSection}
-      onSwitchUser={handleAuthenticated}
       onSignOut={handleSignOut}
     >
       {renderSection()}

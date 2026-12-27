@@ -1,0 +1,893 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Reusable Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerifiedUser() && request.auth.token.email == 'vallapuneni6@gmail.com';
+    }
+
+    function isValidEmailId(id) {
+      return id is string
+        && id.size() >= 3
+        && id.size() <= 160
+        && id.matches('^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isOwner() {
+      return isBootstrappedOwner() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function managerAccessPath() {
+      return /databases/$(database)/documents/managerAccess/$(request.auth.token.email.lower());
+    }
+
+    function isManager() {
+      return isVerifiedUser()
+        && !isOwner()
+        && exists(managerAccessPath())
+        && get(managerAccessPath()).data.isActive == true;
+    }
+
+    function managerOwnerUid() {
+      return get(managerAccessPath()).data.ownerUid;
+    }
+
+    function managerUserId() {
+      return get(managerAccessPath()).data.userId;
+    }
+
+    function managerCanAccessBranch(branchId) {
+      return isManager()
+        && isValidId(branchId)
+        && branchId in get(managerAccessPath()).data.branchIds;
+    }
+
+    function isManagerExpenseCategory(categoryId) {
+      return isValidId(categoryId)
+        && exists(/databases/$(database)/documents/expenseCategories/$(categoryId))
+        && get(/databases/$(database)/documents/expenseCategories/$(categoryId)).data.ownerUid == managerOwnerUid()
+        && get(/databases/$(database)/documents/expenseCategories/$(categoryId)).data.allowedRole == 'MANAGER';
+    }
+
+    function isValidIsoDate(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidMonthKey(val) {
+      return val is string && val.size() == 7 && val.matches('^\\d{4}-\\d{2}$');
+    }
+
+    function isNonNegNumber(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isAnyNumber(val) {
+      return val is int || val is float;
+    }
+
+    function isOptionalStr(data, key, maxLen) {
+      return !(key in data) || data[key] == null || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalNum(data, key) {
+      return !(key in data) || data[key] == null || isAnyNumber(data[key]);
+    }
+
+    function isOptionalId(data, key) {
+      return !(key in data) || data[key] == null || data[key] == '' || isValidId(data[key]);
+    }
+
+    function isValidPaymentMode(val) {
+      return val in ['Cash', 'UPI', 'Card', 'Bank'];
+    }
+
+    function isValidPnLGroup(val) {
+      return val in [
+        'Rent', 'Electricity', 'Water', 'Staff Salaries', 'Staff Incentives',
+        'Products', 'Maintenance', 'Marketing', 'Other Expenses',
+        'Staff Advances', 'Owner Withdrawals'
+      ];
+    }
+
+    function branchExists(branchId) {
+      return isValidId(branchId) && exists(/databases/$(database)/documents/branches/$(branchId));
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'createdAt'])
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 160
+        && data.role == 'OWNER'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidManagerAccess(data) {
+      return data.keys().hasAll(['email', 'userId', 'ownerUid', 'branchIds', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'userId', 'ownerUid', 'branchIds', 'isActive', 'createdAt', 'updatedAt'])
+        && isValidEmailId(data.email)
+        && isValidId(data.userId)
+        && isValidId(data.ownerUid)
+        && data.branchIds is list && data.branchIds.size() <= 50
+        && (data.branchIds.size() == 0 || isValidId(data.branchIds[0]))
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSettings(data) {
+      return data.keys().hasAll(['initialized', 'ownerUid', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['initialized', 'ownerUid', 'createdAt', 'updatedAt'])
+        && data.initialized is bool
+        && isValidId(data.ownerUid)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'email', 'fullName', 'role', 'branchIds', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'username', 'email', 'fullName', 'mobile', 'salary', 'target', 'role', 'branchIds', 'isActive', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 160
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.role in ['OWNER', 'MANAGER']
+        && data.branchIds is list && data.branchIds.size() <= 50
+        && (data.branchIds.size() == 0 || isValidId(data.branchIds[0]))
+        && data.isActive is bool
+        && isOptionalStr(data, 'username', 64)
+        && isOptionalStr(data, 'mobile', 32)
+        && isOptionalNum(data, 'salary')
+        && isOptionalNum(data, 'target')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBranch(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'name', 'code', 'target', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'name', 'code', 'location', 'city', 'address', 'phone', 'target', 'managerUserId', 'isActive', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 24
+        && isOptionalStr(data, 'location', 160)
+        && isOptionalStr(data, 'city', 80)
+        && isOptionalStr(data, 'address', 240)
+        && isOptionalStr(data, 'phone', 32)
+        && isNonNegNumber(data.target)
+        && isOptionalId(data, 'managerUserId')
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStaff(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'branchId', 'fullName', 'roleTitle', 'joiningDate', 'monthlySalary', 'incentivePct', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'branchId', 'userId', 'fullName', 'roleTitle', 'phone', 'email', 'joiningDate', 'monthlySalary', 'incentivePct', 'isActive', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isValidId(data.branchId)
+        && isOptionalId(data, 'userId')
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.roleTitle is string && data.roleTitle.size() >= 1 && data.roleTitle.size() <= 80
+        && isOptionalStr(data, 'phone', 32)
+        && isOptionalStr(data, 'email', 160)
+        && isValidIsoDate(data.joiningDate)
+        && isNonNegNumber(data.monthlySalary)
+        && isNonNegNumber(data.incentivePct) && data.incentivePct <= 100
+        && data.isActive is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAttendance(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'branchId', 'staffId', 'attendanceDate', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'branchId', 'staffId', 'attendanceDate', 'status', 'otHours', 'otIncentive', 'checkIn', 'checkOut', 'remarks', 'updatedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isValidId(data.branchId)
+        && isValidId(data.staffId)
+        && isValidIsoDate(data.attendanceDate)
+        && data.status in ['Present', 'WeekOFF', 'Leave']
+        && isOptionalNum(data, 'otHours')
+        && isOptionalNum(data, 'otIncentive')
+        && isOptionalStr(data, 'checkIn', 16)
+        && isOptionalStr(data, 'checkOut', 16)
+        && isOptionalStr(data, 'remarks', 300)
+        && isOptionalId(data, 'updatedBy')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExpenseCategory(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'name', 'isDefault', 'pnlGroup', 'isOperatingExpense', 'allowedRole', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'name', 'isDefault', 'pnlGroup', 'isOperatingExpense', 'allowedRole', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.isDefault is bool
+        && isValidPnLGroup(data.pnlGroup)
+        && data.isOperatingExpense is bool
+        && data.allowedRole in ['OWNER', 'MANAGER']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExpense(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'branchId', 'categoryId', 'expenseDate', 'description', 'amount', 'paymentMode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'branchId', 'categoryId', 'expenseDate', 'description', 'amount', 'paymentMode', 'billAttachmentName', 'billAttachmentUrl', 'createdBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isValidId(data.branchId)
+        && isValidId(data.categoryId)
+        && isValidIsoDate(data.expenseDate)
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 240
+        && isAnyNumber(data.amount) && data.amount > 0
+        && isValidPaymentMode(data.paymentMode)
+        && isOptionalStr(data, 'billAttachmentName', 160)
+        && isOptionalStr(data, 'billAttachmentUrl', 512)
+        && isOptionalId(data, 'createdBy')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStaffTip(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'branchId', 'staffId', 'tipDate', 'amount', 'paymentMode', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'branchId', 'staffId', 'tipDate', 'amount', 'paymentMode', 'remarks', 'createdBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isValidId(data.branchId)
+        && isValidId(data.staffId)
+        && isValidIsoDate(data.tipDate)
+        && isAnyNumber(data.amount) && data.amount > 0
+        && isValidPaymentMode(data.paymentMode)
+        && isOptionalStr(data, 'remarks', 240)
+        && isOptionalId(data, 'createdBy')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidIncentiveSetting(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'defaultPercentage', 'effectiveFrom', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'branchId', 'staffId', 'defaultPercentage', 'effectiveFrom', 'updatedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isOptionalId(data, 'branchId')
+        && isOptionalId(data, 'staffId')
+        && isNonNegNumber(data.defaultPercentage) && data.defaultPercentage <= 100
+        && isValidIsoDate(data.effectiveFrom)
+        && isOptionalId(data, 'updatedBy')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPackageIncentive(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'branchId', 'staffId', 'saleDate', 'packageValue', 'incentivePctSnapshot', 'incentiveAmount', 'syncSource', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'branchId', 'staffId', 'saleDate', 'customerName', 'packageName', 'externalRefId', 'packageValue', 'incentivePctSnapshot', 'incentiveAmount', 'syncSource', 'createdBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isValidId(data.branchId)
+        && isValidId(data.staffId)
+        && isValidIsoDate(data.saleDate)
+        && isOptionalStr(data, 'customerName', 120)
+        && isOptionalStr(data, 'packageName', 160)
+        && isOptionalStr(data, 'externalRefId', 80)
+        && isAnyNumber(data.packageValue) && data.packageValue > 0
+        && isNonNegNumber(data.incentivePctSnapshot) && data.incentivePctSnapshot <= 100
+        && isNonNegNumber(data.incentiveAmount)
+        && data.syncSource in ['manual', 'package_system']
+        && isOptionalId(data, 'createdBy')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailySale(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'branchId', 'saleDate', 'totalSale', 'cashReceived', 'cardPayment', 'upiPayment', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'branchId', 'saleDate', 'totalSale', 'cashReceived', 'cardPayment', 'upiPayment', 'remarks', 'createdBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isValidId(data.branchId)
+        && isValidIsoDate(data.saleDate)
+        && isNonNegNumber(data.totalSale)
+        && isNonNegNumber(data.cashReceived)
+        && isNonNegNumber(data.cardPayment)
+        && isAnyNumber(data.upiPayment)
+        && isOptionalStr(data, 'remarks', 240)
+        && isOptionalId(data, 'createdBy')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOpeningBalance(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'branchId', 'monthKey', 'amount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'branchId', 'monthKey', 'amount', 'remarks', 'updatedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isValidId(data.branchId)
+        && isValidMonthKey(data.monthKey)
+        && isNonNegNumber(data.amount)
+        && isOptionalStr(data, 'remarks', 240)
+        && isOptionalId(data, 'updatedBy')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPnLManualExpense(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'branchId', 'monthKey', 'rent', 'maintenance', 'royalty', 'powerBill', 'marketing', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'branchId', 'monthKey', 'rent', 'maintenance', 'royalty', 'powerBill', 'marketing', 'updatedBy', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isValidId(data.branchId)
+        && isValidMonthKey(data.monthKey)
+        && isNonNegNumber(data.rent)
+        && isNonNegNumber(data.maintenance)
+        && isNonNegNumber(data.royalty)
+        && isNonNegNumber(data.powerBill)
+        && isNonNegNumber(data.marketing)
+        && isOptionalId(data, 'updatedBy')
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSavedPnLReport(data) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'branchId', 'branchName', 'monthKey', 'startDate', 'endDate',
+          'hasValidatedRevenue', 'totalRevenue', 'rent', 'maintenance', 'royalty',
+          'salaries', 'incentives', 'powerBill', 'products', 'marketing',
+          'salonExpenses', 'totalOperatingExpenses', 'runByUserId', 'runByName',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'branchId', 'branchName', 'monthKey', 'startDate', 'endDate',
+          'hasValidatedRevenue', 'totalRevenue', 'rent', 'maintenance', 'royalty',
+          'salaries', 'baseSalaries', 'otIncentives', 'incentives', 'packageIncentives',
+          'staffTips', 'powerBill', 'products', 'marketing', 'salonExpenses',
+          'totalOperatingExpenses', 'operatingProfit', 'operatingMarginPct',
+          'staffAdvances', 'ownerWithdrawals', 'packageCollections', 'packageRedemptions',
+          'outstandingPackageObligations', 'runByUserId', 'runByName', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && isValidId(data.branchId)
+        && data.branchName is string && data.branchName.size() >= 1 && data.branchName.size() <= 120
+        && isValidMonthKey(data.monthKey)
+        && isValidIsoDate(data.startDate)
+        && isValidIsoDate(data.endDate)
+        && data.hasValidatedRevenue is bool
+        && isNonNegNumber(data.totalRevenue)
+        && isNonNegNumber(data.rent)
+        && isNonNegNumber(data.maintenance)
+        && isNonNegNumber(data.royalty)
+        && isNonNegNumber(data.salaries)
+        && isOptionalNum(data, 'baseSalaries')
+        && isOptionalNum(data, 'otIncentives')
+        && isNonNegNumber(data.incentives)
+        && isOptionalNum(data, 'packageIncentives')
+        && isOptionalNum(data, 'staffTips')
+        && isNonNegNumber(data.powerBill)
+        && isNonNegNumber(data.products)
+        && isNonNegNumber(data.marketing)
+        && isNonNegNumber(data.salonExpenses)
+        && isNonNegNumber(data.totalOperatingExpenses)
+        && isOptionalNum(data, 'operatingProfit')
+        && isOptionalNum(data, 'operatingMarginPct')
+        && isOptionalNum(data, 'staffAdvances')
+        && isOptionalNum(data, 'ownerWithdrawals')
+        && isOptionalNum(data, 'packageCollections')
+        && isOptionalNum(data, 'packageRedemptions')
+        && isOptionalNum(data, 'outstandingPackageObligations')
+        && isValidId(data.runByUserId)
+        && data.runByName is string && data.runByName.size() >= 1 && data.runByName.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['id', 'ownerUid', 'entityType', 'entityId', 'action', 'actorUserId', 'actorName', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['id', 'ownerUid', 'entityType', 'entityId', 'action', 'branchId', 'actorUserId', 'actorName', 'summary', 'createdAt'])
+        && isValidId(data.id)
+        && isValidId(data.ownerUid)
+        && data.entityType is string && data.entityType.size() >= 1 && data.entityType.size() <= 64
+        && data.entityId is string && data.entityId.size() >= 1 && data.entityId.size() <= 128
+        && data.action in ['CREATE', 'UPDATE', 'DELETE', 'LOGIN', 'AUTH_CHANGE']
+        && isOptionalId(data, 'branchId')
+        && isValidId(data.actorUserId)
+        && data.actorName is string && data.actorName.size() >= 1 && data.actorName.size() <= 120
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400
+        && data.createdAt is timestamp;
+    }
+
+    // ---- Collection Rules ----
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isOwner() && request.auth.uid == adminUid;
+      allow create: if isValidId(adminUid) && isBootstrappedOwner() && request.auth.uid == adminUid
+        && isValidAdmin(incoming())
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && isOwner() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidId(settingId) && isOwner() && isValidSettings(incoming())
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId) && isOwner() && isValidSettings(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['initialized', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /managerAccess/{emailId} {
+      allow get: if isValidEmailId(emailId) && (
+        (isVerifiedUser() && request.auth.token.email.lower() == emailId)
+        || (isOwner() && existing().ownerUid == request.auth.uid)
+      );
+      allow list: if isOwner() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidEmailId(emailId) && isOwner() && isValidManagerAccess(incoming())
+        && incoming().email == emailId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidEmailId(emailId) && isOwner() && isValidManagerAccess(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().email == existing().email
+        && incoming().userId == existing().userId
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['branchIds', 'isActive', 'updatedAt']);
+      allow delete: if isValidEmailId(emailId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (
+        (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && userId == managerUserId())
+      );
+      allow list: if isOwner() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidId(userId) && isOwner() && isValidUser(incoming())
+        && incoming().id == userId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) && isOwner() && isValidUser(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'email', 'fullName', 'mobile', 'salary', 'target', 'role', 'branchIds', 'isActive', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner()
+        && existing().ownerUid == request.auth.uid
+        && existing().role == 'MANAGER';
+    }
+
+    match /branches/{branchId} {
+      allow get: if isValidId(branchId) && (
+        (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(branchId))
+      );
+      allow list: if (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().id));
+      allow create: if isValidId(branchId) && isOwner() && isValidBranch(incoming())
+        && incoming().id == branchId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(branchId) && isOwner() && isValidBranch(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'code', 'location', 'city', 'address', 'phone', 'target', 'managerUserId', 'isActive', 'updatedAt'
+        ]);
+      allow delete: if isValidId(branchId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /staff/{staffId} {
+      allow get: if isValidId(staffId) && (
+        (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId))
+      );
+      allow list: if (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId));
+      allow create: if isValidId(staffId) && isValidStaff(incoming())
+        && incoming().id == staffId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && branchExists(incoming().branchId)
+        && (
+          (isOwner() && incoming().ownerUid == request.auth.uid)
+          || (isManager() && incoming().ownerUid == managerOwnerUid() && managerCanAccessBranch(incoming().branchId))
+        );
+      allow update: if isValidId(staffId) && isValidStaff(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'branchId', 'userId', 'fullName', 'roleTitle', 'phone', 'email',
+          'joiningDate', 'monthlySalary', 'incentivePct', 'isActive', 'updatedAt'
+        ])
+        && (
+          (isOwner() && existing().ownerUid == request.auth.uid)
+          || (
+            isManager()
+            && existing().ownerUid == managerOwnerUid()
+            && managerCanAccessBranch(existing().branchId)
+            && managerCanAccessBranch(incoming().branchId)
+          )
+        );
+      allow delete: if isValidId(staffId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /attendance/{recordId} {
+      allow get: if isValidId(recordId) && (
+        (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId))
+      );
+      allow list: if (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId));
+      allow create: if isValidId(recordId) && isValidAttendance(incoming())
+        && incoming().id == recordId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && branchExists(incoming().branchId)
+        && (
+          (isOwner() && incoming().ownerUid == request.auth.uid)
+          || (isManager() && incoming().ownerUid == managerOwnerUid() && managerCanAccessBranch(incoming().branchId))
+        );
+      allow update: if isValidId(recordId) && isValidAttendance(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'branchId', 'staffId', 'attendanceDate', 'status', 'otHours', 'otIncentive',
+          'checkIn', 'checkOut', 'remarks', 'updatedBy', 'updatedAt'
+        ])
+        && (
+          (isOwner() && existing().ownerUid == request.auth.uid)
+          || (
+            isManager()
+            && existing().ownerUid == managerOwnerUid()
+            && managerCanAccessBranch(existing().branchId)
+            && managerCanAccessBranch(incoming().branchId)
+          )
+        );
+      allow delete: if isValidId(recordId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /expenseCategories/{categoryId} {
+      allow get: if isValidId(categoryId) && (
+        (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid())
+      );
+      allow list: if (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid());
+      allow create: if isValidId(categoryId) && isOwner() && isValidExpenseCategory(incoming())
+        && incoming().id == categoryId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId) && isOwner() && isValidExpenseCategory(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'pnlGroup', 'isOperatingExpense', 'allowedRole', 'updatedAt'
+        ]);
+      allow delete: if isValidId(categoryId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /expenses/{expenseId} {
+      allow get: if isValidId(expenseId) && (
+        (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId))
+      );
+      allow list: if (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId));
+      allow create: if isValidId(expenseId) && isValidExpense(incoming())
+        && incoming().id == expenseId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && branchExists(incoming().branchId)
+        && (
+          (isOwner() && incoming().ownerUid == request.auth.uid)
+          || (
+            isManager()
+            && incoming().ownerUid == managerOwnerUid()
+            && managerCanAccessBranch(incoming().branchId)
+            && isManagerExpenseCategory(incoming().categoryId)
+          )
+        );
+      allow update: if isValidId(expenseId) && isValidExpense(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'branchId', 'categoryId', 'expenseDate', 'description', 'amount', 'paymentMode',
+          'billAttachmentName', 'billAttachmentUrl', 'updatedAt'
+        ])
+        && (
+          (isOwner() && existing().ownerUid == request.auth.uid)
+          || (
+            isManager()
+            && existing().ownerUid == managerOwnerUid()
+            && managerCanAccessBranch(existing().branchId)
+            && managerCanAccessBranch(incoming().branchId)
+            && isManagerExpenseCategory(incoming().categoryId)
+          )
+        );
+      allow delete: if isValidId(expenseId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /staffTips/{tipId} {
+      allow get: if isValidId(tipId) && (
+        (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId))
+      );
+      allow list: if (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId));
+      allow create: if isValidId(tipId) && isValidStaffTip(incoming())
+        && incoming().id == tipId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && branchExists(incoming().branchId)
+        && (
+          (isOwner() && incoming().ownerUid == request.auth.uid)
+          || (isManager() && incoming().ownerUid == managerOwnerUid() && managerCanAccessBranch(incoming().branchId))
+        );
+      allow update: if isValidId(tipId) && isValidStaffTip(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'branchId', 'staffId', 'tipDate', 'amount', 'paymentMode', 'remarks', 'updatedAt'
+        ])
+        && (
+          (isOwner() && existing().ownerUid == request.auth.uid)
+          || (
+            isManager()
+            && existing().ownerUid == managerOwnerUid()
+            && managerCanAccessBranch(existing().branchId)
+            && managerCanAccessBranch(incoming().branchId)
+          )
+        );
+      allow delete: if isValidId(tipId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /incentiveSettings/{settingId} {
+      allow get: if isValidId(settingId) && (
+        (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid())
+      );
+      allow list: if (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid());
+      allow create: if isValidId(settingId) && isOwner() && isValidIncentiveSetting(incoming())
+        && incoming().id == settingId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(settingId) && isOwner() && isValidIncentiveSetting(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'defaultPercentage', 'effectiveFrom', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(settingId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /packageIncentives/{recordId} {
+      allow get: if isValidId(recordId) && (
+        (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId))
+      );
+      allow list: if (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId));
+      allow create: if isValidId(recordId) && isValidPackageIncentive(incoming())
+        && incoming().id == recordId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && branchExists(incoming().branchId)
+        && (
+          (isOwner() && incoming().ownerUid == request.auth.uid)
+          || (isManager() && incoming().ownerUid == managerOwnerUid() && managerCanAccessBranch(incoming().branchId))
+        );
+      allow update: if isValidId(recordId) && isValidPackageIncentive(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'branchId', 'staffId', 'saleDate', 'customerName', 'packageName', 'externalRefId',
+          'packageValue', 'incentivePctSnapshot', 'incentiveAmount', 'syncSource', 'updatedAt'
+        ])
+        && (
+          (isOwner() && existing().ownerUid == request.auth.uid)
+          || (
+            isManager()
+            && existing().ownerUid == managerOwnerUid()
+            && managerCanAccessBranch(existing().branchId)
+            && managerCanAccessBranch(incoming().branchId)
+          )
+        );
+      allow delete: if isValidId(recordId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /dailySales/{saleId} {
+      allow get: if isValidId(saleId) && (
+        (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId))
+      );
+      allow list: if (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId));
+      allow create: if isValidId(saleId) && isValidDailySale(incoming())
+        && incoming().id == saleId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && branchExists(incoming().branchId)
+        && (
+          (isOwner() && incoming().ownerUid == request.auth.uid)
+          || (isManager() && incoming().ownerUid == managerOwnerUid() && managerCanAccessBranch(incoming().branchId))
+        );
+      allow update: if isValidId(saleId) && isValidDailySale(incoming())
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'branchId', 'saleDate', 'totalSale', 'cashReceived', 'cardPayment', 'upiPayment',
+          'remarks', 'updatedAt'
+        ])
+        && (
+          (isOwner() && existing().ownerUid == request.auth.uid)
+          || (
+            isManager()
+            && existing().ownerUid == managerOwnerUid()
+            && managerCanAccessBranch(existing().branchId)
+            && managerCanAccessBranch(incoming().branchId)
+          )
+        );
+      allow delete: if isValidId(saleId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /monthlyOpeningBalances/{balanceId} {
+      allow get: if isValidId(balanceId) && (
+        (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId))
+      );
+      allow list: if (isOwner() && existing().ownerUid == request.auth.uid)
+        || (isManager() && existing().ownerUid == managerOwnerUid() && managerCanAccessBranch(existing().branchId));
+      allow create: if isValidId(balanceId) && isOwner() && isValidOpeningBalance(incoming())
+        && incoming().id == balanceId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && branchExists(incoming().branchId);
+      allow update: if isValidId(balanceId) && isOwner() && isValidOpeningBalance(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'amount', 'remarks', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(balanceId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /pnlManualExpenses/{entryId} {
+      allow get: if isValidId(entryId) && isOwner() && existing().ownerUid == request.auth.uid;
+      allow list: if isOwner() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidId(entryId) && isOwner() && isValidPnLManualExpense(incoming())
+        && incoming().id == entryId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && branchExists(incoming().branchId);
+      allow update: if isValidId(entryId) && isOwner() && isValidPnLManualExpense(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'rent', 'maintenance', 'royalty', 'powerBill', 'marketing', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(entryId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /savedPnLReports/{reportId} {
+      allow get: if isValidId(reportId) && isOwner() && existing().ownerUid == request.auth.uid;
+      allow list: if isOwner() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidId(reportId) && isOwner() && isValidSavedPnLReport(incoming())
+        && incoming().id == reportId
+        && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && branchExists(incoming().branchId);
+      allow update: if isValidId(reportId) && isOwner() && isValidSavedPnLReport(incoming())
+        && existing().ownerUid == request.auth.uid
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'branchName', 'startDate', 'endDate', 'hasValidatedRevenue', 'totalRevenue',
+          'rent', 'maintenance', 'royalty', 'salaries', 'baseSalaries', 'otIncentives',
+          'incentives', 'packageIncentives', 'staffTips', 'powerBill', 'products',
+          'marketing', 'salonExpenses', 'totalOperatingExpenses', 'operatingProfit',
+          'operatingMarginPct', 'staffAdvances', 'ownerWithdrawals', 'packageCollections',
+          'packageRedemptions', 'outstandingPackageObligations', 'runByUserId', 'runByName',
+          'updatedAt'
+        ]);
+      allow delete: if isValidId(reportId) && isOwner() && existing().ownerUid == request.auth.uid;
+    }
+
+    match /auditLogs/{logId} {
+      allow get: if isValidId(logId) && isOwner() && existing().ownerUid == request.auth.uid;
+      allow list: if isOwner() && existing().ownerUid == request.auth.uid;
+      allow create: if isValidId(logId) && isValidAuditLog(incoming())
+        && incoming().id == logId
+        && incoming().createdAt == request.time
+        && (
+          (isOwner() && incoming().ownerUid == request.auth.uid)
+          || (
+            isManager()
+            && incoming().ownerUid == managerOwnerUid()
+            && incoming().actorUserId == managerUserId()
+          )
+        );
+      allow update, delete: if false;
+    }
+  }
+}

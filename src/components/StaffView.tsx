@@ -145,7 +145,14 @@ export function StaffView({
               {visibleStaff.map((s) => (
                 <tr key={s.id} className="hover:bg-[#F8FAFC]">
                   <td className="px-5 py-3">
-                    <div className="font-medium text-[#111827]">{s.fullName}</div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-[#111827]">{s.fullName}</span>
+                      {s.userId ? (
+                        <span className="rounded bg-[#F0FDF4] border border-[#BBF7D0] px-1.5 py-0.5 text-[10px] font-medium text-[#15803D] whitespace-nowrap">
+                          Branch Manager
+                        </span>
+                      ) : null}
+                    </div>
                     <div className="text-xs text-[#6B7280]">
                       {s.roleTitle}{s.phone ? ` · ${s.phone}` : ''}
                     </div>

@@ -68,6 +68,75 @@ export function calculateOtIncentive(_monthlySalary: number, otHours: number): n
   return roundMoney(otHours * FLAT_OT_RATE_PER_HOUR);
 }
 
+/**
+ * Ensures every MANAGER user has a single corresponding StaffMember record in
+ * their primary assigned branch so they appear in the Staff Directory, daily
+ * attendance, and monthly salary / P&L payroll calculations.
+ */
+export function syncManagerStaffRecord(db: DatabaseSchema, user: StoredUser): boolean {
+  if (user.role !== 'MANAGER') return false;
+  const primaryBranchId = user.branchIds.find((bid) => db.branches.some((b) => b.id === bid));
+  if (!primaryBranchId) return false;
+
+  const existing = db.staff.find((s) => s.userId === user.id);
+  const now = new Date().toISOString();
+  const normalizedSalary = roundMoney(user.salary ?? 0);
+  const normalizedPhone = user.mobile ?? '';
+
+  if (existing) {
+    let updated = false;
+    if (existing.branchId !== primaryBranchId) {
+      existing.branchId = primaryBranchId;
+      updated = true;
+    }
+    if (existing.fullName !== user.fullName) {
+      existing.fullName = user.fullName;
+      updated = true;
+    }
+    if (existing.roleTitle !== 'Manager') {
+      existing.roleTitle = 'Manager';
+      updated = true;
+    }
+    if (existing.phone !== normalizedPhone) {
+      existing.phone = normalizedPhone;
+      updated = true;
+    }
+    if (existing.email !== user.email) {
+      existing.email = user.email;
+      updated = true;
+    }
+    if (existing.monthlySalary !== normalizedSalary) {
+      existing.monthlySalary = normalizedSalary;
+      updated = true;
+    }
+    if (existing.isActive !== user.isActive) {
+      existing.isActive = user.isActive;
+      updated = true;
+    }
+    if (updated) {
+      existing.updatedAt = now;
+    }
+    return updated;
+  }
+
+  db.staff.push({
+    id: uuid(),
+    branchId: primaryBranchId,
+    userId: user.id,
+    fullName: user.fullName,
+    roleTitle: 'Manager',
+    phone: normalizedPhone,
+    email: user.email,
+    joiningDate: (user.createdAt || now).slice(0, 10),
+    monthlySalary: normalizedSalary,
+    incentivePct: DEFAULT_INCENTIVE_PCT,
+    isActive: user.isActive,
+    createdAt: now,
+    updatedAt: now,
+  });
+  return true;
+}
+
 function createInitialSeed(): DatabaseSchema {
   const now = new Date().toISOString();
 
@@ -288,6 +357,11 @@ function migrateExistingData(db: DatabaseSchema): boolean {
   for (const setting of db.incentiveSettings) {
     if (setting.defaultPercentage !== DEFAULT_INCENTIVE_PCT) {
       setting.defaultPercentage = DEFAULT_INCENTIVE_PCT;
+      changed = true;
+    }
+  }
+  for (const u of db.users) {
+    if (u.role === 'MANAGER' && syncManagerStaffRecord(db, u)) {
       changed = true;
     }
   }

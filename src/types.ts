@@ -3,6 +3,7 @@ export type AttendanceStatus = 'Present' | 'WeekOFF' | 'Leave';
 export type PaymentMode = 'Cash' | 'UPI' | 'Card' | 'Bank';
 
 export const STAFF_ROLE_TITLES = [
+  'Manager',
   'Female All rounder',
   'Male All rounder',
   'Beautician',
@@ -61,6 +62,7 @@ export interface Branch {
 export interface StaffMember {
   id: string;
   branchId: string;
+  userId?: string | null;
   fullName: string;
   roleTitle: string;
   phone: string;
