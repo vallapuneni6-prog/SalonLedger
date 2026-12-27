@@ -1,0 +1,237 @@
+{
+  "users": [
+    {
+      "id": "c64bdecc-3879-4144-b944-0b9fd6557d9d",
+      "email": "vallapuneni6@gmail.com",
+      "fullName": "Venkat",
+      "role": "OWNER",
+      "branchIds": [],
+      "isActive": true,
+      "passwordHash": "02607a3c005d3cba72fd832440762d3b:c29ed5b34f8c2af32d30bf74f1ef2de703300d70582fa6b9424bb0cdb2d940ea76baadf089b62517db0e4af42d5e241d3572ab531a53bd60431387c62613d620",
+      "resetTokenHash": null,
+      "resetTokenExpiresAt": null,
+      "createdAt": "2026-12-26T07:34:45.399Z",
+      "updatedAt": "2026-12-26T09:33:41.281Z",
+      "mobile": "+91 98450 30000",
+      "salary": 0,
+      "target": 0,
+      "username": "vallapuneni6"
+    }
+  ],
+  "branches": [],
+  "staff": [],
+  "attendance": [],
+  "expenseCategories": [
+    {
+      "id": "22222222-2222-4222-8222-222222222201",
+      "name": "Rent",
+      "isDefault": true,
+      "pnlGroup": "Rent",
+      "isOperatingExpense": true,
+      "allowedRole": "OWNER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222202",
+      "name": "Electricity",
+      "isDefault": true,
+      "pnlGroup": "Electricity",
+      "isOperatingExpense": true,
+      "allowedRole": "OWNER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222203",
+      "name": "Water",
+      "isDefault": true,
+      "pnlGroup": "Water",
+      "isOperatingExpense": true,
+      "allowedRole": "OWNER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222204",
+      "name": "Internet",
+      "isDefault": true,
+      "pnlGroup": "Other Expenses",
+      "isOperatingExpense": true,
+      "allowedRole": "OWNER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222207",
+      "name": "Products",
+      "isDefault": true,
+      "pnlGroup": "Products",
+      "isOperatingExpense": true,
+      "allowedRole": "OWNER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222210",
+      "name": "Marketing",
+      "isDefault": true,
+      "pnlGroup": "Marketing",
+      "isOperatingExpense": true,
+      "allowedRole": "OWNER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222212",
+      "name": "Owner Withdrawals",
+      "isDefault": true,
+      "pnlGroup": "Owner Withdrawals",
+      "isOperatingExpense": false,
+      "allowedRole": "OWNER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222213",
+      "name": "Milk",
+      "isDefault": true,
+      "pnlGroup": "Other Expenses",
+      "isOperatingExpense": true,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222214",
+      "name": "Water Bottles",
+      "isDefault": true,
+      "pnlGroup": "Other Expenses",
+      "isOperatingExpense": true,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222215",
+      "name": "Kitchen Utilities",
+      "isDefault": true,
+      "pnlGroup": "Other Expenses",
+      "isOperatingExpense": true,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222216",
+      "name": "Daily Products",
+      "isDefault": true,
+      "pnlGroup": "Products",
+      "isOperatingExpense": true,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222217",
+      "name": "Tea & Refreshments",
+      "isDefault": true,
+      "pnlGroup": "Other Expenses",
+      "isOperatingExpense": true,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222218",
+      "name": "Laundry & Towels",
+      "isDefault": true,
+      "pnlGroup": "Other Expenses",
+      "isOperatingExpense": true,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222219",
+      "name": "Stationery & Printing",
+      "isDefault": true,
+      "pnlGroup": "Other Expenses",
+      "isOperatingExpense": true,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222209",
+      "name": "Housekeeping",
+      "isDefault": true,
+      "pnlGroup": "Other Expenses",
+      "isOperatingExpense": true,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222208",
+      "name": "Maintenance",
+      "isDefault": true,
+      "pnlGroup": "Maintenance",
+      "isOperatingExpense": true,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222205",
+      "name": "Staff Salary",
+      "isDefault": true,
+      "pnlGroup": "Staff Salaries",
+      "isOperatingExpense": true,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222206",
+      "name": "Staff Advances",
+      "isDefault": true,
+      "pnlGroup": "Staff Advances",
+      "isOperatingExpense": false,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    },
+    {
+      "id": "22222222-2222-4222-8222-222222222211",
+      "name": "Miscellaneous",
+      "isDefault": true,
+      "pnlGroup": "Other Expenses",
+      "isOperatingExpense": true,
+      "allowedRole": "MANAGER",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    }
+  ],
+  "expenses": [],
+  "staffTips": [],
+  "incentiveSettings": [
+    {
+      "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbb01",
+      "branchId": null,
+      "staffId": null,
+      "defaultPercentage": 5,
+      "effectiveFrom": "2026-01-01",
+      "updatedBy": "c64bdecc-3879-4144-b944-0b9fd6557d9d",
+      "createdAt": "2026-12-26T10:07:31.882Z",
+      "updatedAt": "2026-12-26T10:07:31.882Z"
+    }
+  ],
+  "packageIncentives": [],
+  "revenueEntries": [],
+  "dailySales": [],
+  "monthlyOpeningBalances": [],
+  "pnlManualExpenses": [],
+  "savedPnLReports": [],
+  "auditLogs": []
+}
