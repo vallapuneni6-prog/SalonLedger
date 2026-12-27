@@ -24,12 +24,15 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    function isVerifiedUser() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+    function hasAuthEmail() {
+      return isSignedIn()
+        && 'email' in request.auth.token
+        && request.auth.token.email is string
+        && request.auth.token.email.size() >= 3;
     }
 
     function isBootstrappedOwner() {
-      return isVerifiedUser() && request.auth.token.email == 'vallapuneni6@gmail.com';
+      return hasAuthEmail() && request.auth.token.email.lower() == 'vallapuneni6@gmail.com';
     }
 
     function isValidEmailId(id) {
@@ -41,7 +44,7 @@ service cloud.firestore {
 
     function isOwner() {
       return isBootstrappedOwner() || (
-        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        hasAuthEmail() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
 
@@ -50,7 +53,7 @@ service cloud.firestore {
     }
 
     function isManager() {
-      return isVerifiedUser()
+      return hasAuthEmail()
         && !isOwner()
         && exists(managerAccessPath())
         && get(managerAccessPath()).data.isActive == true;
@@ -434,7 +437,7 @@ service cloud.firestore {
       allow get: if isValidId(adminUid) && isOwner() && request.auth.uid == adminUid;
       allow create: if isValidId(adminUid) && isBootstrappedOwner() && request.auth.uid == adminUid
         && isValidAdmin(incoming())
-        && incoming().email == request.auth.token.email
+        && incoming().email == request.auth.token.email.lower()
         && incoming().createdAt == request.time;
       allow update, delete: if false;
     }
@@ -456,7 +459,7 @@ service cloud.firestore {
 
     match /managerAccess/{emailId} {
       allow get: if isValidEmailId(emailId) && (
-        (isVerifiedUser() && request.auth.token.email.lower() == emailId)
+        (hasAuthEmail() && request.auth.token.email.lower() == emailId)
         || (isOwner() && existing().ownerUid == request.auth.uid)
       );
       allow list: if isOwner() && existing().ownerUid == request.auth.uid;

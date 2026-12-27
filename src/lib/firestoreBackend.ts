@@ -130,8 +130,8 @@ export function invalidateSnapshotCache(): void {
   cachedSnapshot = null;
 }
 
-export function isAuthorizedOwnerEmail(email: string | null | undefined, emailVerified?: boolean): boolean {
-  return Boolean(emailVerified && email && email.toLowerCase() === OWNER_EMAIL);
+export function isAuthorizedOwnerEmail(email: string | null | undefined): boolean {
+  return Boolean(email && email.trim().toLowerCase() === OWNER_EMAIL);
 }
 
 function roundMoney(val: number): number {
@@ -357,24 +357,35 @@ async function ensureOwnerWorkspaceInitialized(uid: string, email: string, displ
   initDoneForUid = uid;
 }
 
-export async function resolveAuthenticatedSession(): Promise<SessionContext> {
+export async function resolveAuthenticatedSession(expectedPortal?: 'owner' | 'manager'): Promise<SessionContext> {
   const current = auth.currentUser;
   if (!current || !current.email) {
-    throw new ApiError('Please sign in with Google to continue.', 401);
-  }
-  if (!current.emailVerified) {
-    throw new ApiError('Your Google account email must be verified to sign in.', 403);
+    throw new ApiError('Please sign in with your email and password to continue.', 401);
   }
 
   const normalizedEmail = current.email.trim().toLowerCase();
   const displayName = clampStr(current.displayName || 'Venkat', 120) || 'Venkat';
+  const isOwnerLogin = isAuthorizedOwnerEmail(normalizedEmail);
+
+  if (expectedPortal === 'owner' && !isOwnerLogin) {
+    throw new ApiError(
+      'This account is not the Salon Owner login. Please sign in on the Manager Login screen.',
+      403
+    );
+  }
+  if (expectedPortal === 'manager' && isOwnerLogin) {
+    throw new ApiError(
+      'This is the Salon Owner account. Please sign in on the Owner Login screen.',
+      403
+    );
+  }
 
   if (currentSession && currentSession.authUid === current.uid && currentSession.authEmail === normalizedEmail) {
     return currentSession;
   }
 
   // Owner login path
-  if (isAuthorizedOwnerEmail(normalizedEmail, current.emailVerified)) {
+  if (isOwnerLogin) {
     await ensureOwnerWorkspaceInitialized(current.uid, normalizedEmail, displayName);
     currentSession = {
       authUid: current.uid,
@@ -390,7 +401,7 @@ export async function resolveAuthenticatedSession(): Promise<SessionContext> {
 
   // Individual Manager login path — strictly verified against /managerAccess/{email}
   if (!isValidEmail(normalizedEmail)) {
-    throw new ApiError('Invalid Google email address.', 403);
+    throw new ApiError('Invalid email address.', 403);
   }
 
   let accessData: Record<string, unknown> | undefined;
@@ -405,7 +416,7 @@ export async function resolveAuthenticatedSession(): Promise<SessionContext> {
 
   if (!accessData) {
     throw new ApiError(
-      `No SalonLedger account found for ${normalizedEmail}. Ask the Salon Owner to add this Google email under Branches & Managers.`,
+      `No active Manager account found for ${normalizedEmail}. Ask the Salon Owner to add your login under Branches & Managers.`,
       403
     );
   }
@@ -1095,13 +1106,13 @@ export async function handleFirestoreApiRequest<T>(
     if (fullName.length < 2) throw new ApiError('Full name is required.', 400);
     const email = clampStr(body['email'], 160).toLowerCase();
     if (!isValidEmail(email)) {
-      throw new ApiError('Please enter a valid Google email address for this manager.', 400);
+      throw new ApiError('Please enter a valid login email address for this manager.', 400);
     }
     if (email === OWNER_EMAIL) {
       throw new ApiError('This email belongs to the Owner account.', 409);
     }
     if (snap.users.some((u) => u.email.toLowerCase() === email)) {
-      throw new ApiError('A manager with this Google email already exists.', 409);
+      throw new ApiError('A manager with this login email already exists.', 409);
     }
     const mobile = clampStr(body['mobile'], 32);
     const salary = roundMoney(Math.max(0, Number(body['salary'] ?? 0)));
@@ -1213,13 +1224,13 @@ export async function handleFirestoreApiRequest<T>(
     const oldEmail = target.email.trim().toLowerCase();
     const nextEmail = body['email'] !== undefined ? clampStr(body['email'], 160).toLowerCase() : oldEmail;
     if (!isValidEmail(nextEmail)) {
-      throw new ApiError('Please enter a valid Google email address.', 400);
+      throw new ApiError('Please enter a valid login email address.', 400);
     }
     if (nextEmail === OWNER_EMAIL) {
       throw new ApiError('This email belongs to the Owner account.', 409);
     }
     if (nextEmail !== oldEmail && snap.users.some((u) => u.id !== target.id && u.email.toLowerCase() === nextEmail)) {
-      throw new ApiError('Another manager already uses this Google email.', 409);
+      throw new ApiError('Another manager already uses this login email.', 409);
     }
 
     const nextFullName = body['fullName'] !== undefined ? clampStr(body['fullName'], 120) : target.fullName;
@@ -1396,7 +1407,7 @@ export async function handleFirestoreApiRequest<T>(
       branchId: target.branchIds[0] ?? null,
       actorUserId: user.id,
       actorName: user.fullName,
-      summary: `Deleted manager ${target.fullName} and revoked Google login`,
+      summary: `Deleted manager ${target.fullName} and revoked login access`,
     });
     invalidateSnapshotCache();
     return { ok: true } as T;

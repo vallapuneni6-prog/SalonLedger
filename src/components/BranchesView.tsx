@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Edit3, Plus, Trash2, UserPlus, Wallet } from 'lucide-react';
+import { Check, Edit3, KeyRound, Link2, Plus, Trash2, UserPlus, Wallet } from 'lucide-react';
 import type { Branch, MonthlyOpeningBalance, User } from '../types.ts';
+import { sendAccountPasswordReset } from '../firebase.ts';
 import { apiRequest } from '../lib/api.ts';
 import { currentMonthKey, formatINR } from '../lib/format.ts';
 import { Button, ConfirmDialog, NoticeBanner, Surface } from './ui.tsx';
@@ -26,6 +27,8 @@ export function BranchesView({
   const [deleteManagerTarget, setDeleteManagerTarget] = useState<User | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [sendingResetId, setSendingResetId] = useState<string | null>(null);
 
   const monthKey = currentMonthKey();
   const managers = users.filter((u) => u.role === 'MANAGER');
@@ -93,16 +96,46 @@ export function BranchesView({
     }
   };
 
+  const copyManagerPortalLink = async () => {
+    const link = `${window.location.origin}/#manager`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopiedLink(true);
+      setNotice(`Copied Manager Login link: ${link}`);
+      setTimeout(() => setCopiedLink(false), 2500);
+    } catch {
+      setNotice(`Share this Manager Login link: ${link}`);
+    }
+  };
+
+  const handleSendResetEmail = async (mgr: User) => {
+    setError(null);
+    setNotice(null);
+    setSendingResetId(mgr.id);
+    try {
+      await sendAccountPasswordReset(mgr.email);
+      setNotice(`Password reset link sent to ${mgr.email}.`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not send password reset email.');
+    } finally {
+      setSendingResetId(null);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold text-[#111827]">Branches &amp; Managers</h2>
           <p className="text-xs text-[#6B7280]">
-            Add salon branches with targets, then register each manager&rsquo;s individual Google email to grant branch-scoped access.
+            Add salon branches with targets, then create individual email &amp; password logins for each branch manager.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" size="sm" onClick={copyManagerPortalLink}>
+            {copiedLink ? <Check className="h-4 w-4 text-[#15803D]" /> : <Link2 className="h-4 w-4" />}
+            {copiedLink ? 'Copied Login Link' : 'Manager Login Link'}
+          </Button>
           <Button
             variant="secondary"
             size="sm"
@@ -216,7 +249,7 @@ export function BranchesView({
         <div className="px-5 py-4 border-b border-[#E5E7EB]">
           <h3 className="text-sm font-semibold text-[#111827]">Branch Managers</h3>
           <p className="text-xs text-[#6B7280]">
-            Each manager signs in with their own registered Google email address and can only access their assigned branch.
+            Each manager signs in on the separate Manager Login portal ({`${typeof window !== 'undefined' ? window.location.origin : ''}/#manager`}) with their own email and password.
           </p>
         </div>
         {managers.length === 0 ? (
@@ -228,7 +261,7 @@ export function BranchesView({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#6B7280]">
-                  <th className="px-5 py-3">Name &amp; Google Login</th>
+                  <th className="px-5 py-3">Name &amp; Login Email</th>
                   <th className="px-4 py-3">Mobile</th>
                   <th className="px-4 py-3">Branch</th>
                   <th className="px-4 py-3 text-right">Salary</th>
@@ -268,6 +301,16 @@ export function BranchesView({
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-2">
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={sendingResetId === m.id}
+                            onClick={() => handleSendResetEmail(m)}
+                            title="Send password reset email"
+                          >
+                            <KeyRound className="h-3.5 w-3.5" />
+                            {sendingResetId === m.id ? 'Sending…' : 'Reset Password'}
+                          </Button>
                           <Button
                             size="sm"
                             variant="secondary"
@@ -341,7 +384,7 @@ export function BranchesView({
         title="Delete manager?"
         message={
           deleteManagerTarget
-            ? `Permanently delete manager "${deleteManagerTarget.fullName}" and revoke their Google login access? Their assigned branch will become unassigned.`
+            ? `Permanently delete manager "${deleteManagerTarget.fullName}" and revoke their login access? Their assigned branch will become unassigned.`
             : ''
         }
         confirmLabel="Delete Manager"

@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import type { Branch, MonthlyOpeningBalance, User } from '../types.ts';
+import { createManagerAuthAccount } from '../firebase.ts';
 import { apiRequest } from '../lib/api.ts';
 import { currentMonthKey, formatINR } from '../lib/format.ts';
 import { Button, Field, inputClass, Modal, NoticeBanner } from './ui.tsx';
@@ -145,6 +147,8 @@ export function ManagerFormModal({
 }) {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [mobile, setMobile] = useState('');
   const [salary, setSalary] = useState('');
   const [branchId, setBranchId] = useState('');
@@ -157,6 +161,8 @@ export function ManagerFormModal({
   useEffect(() => {
     if (!open) return;
     setError(null);
+    setPassword('');
+    setShowPassword(false);
     if (editingManager) {
       setFullName(editingManager.fullName);
       setEmail(editingManager.email);
@@ -190,7 +196,7 @@ export function ManagerFormModal({
       }
       const normalizedEmail = email.trim().toLowerCase();
       if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-        setError('Please enter a valid Google email address for this manager.');
+        setError('Please enter a valid login email address for this manager.');
         setSaving(false);
         return;
       }
@@ -217,6 +223,12 @@ export function ManagerFormModal({
         );
         onClose();
       } else {
+        if (password.length < 6) {
+          setError('Please set a login password of at least 6 characters for this manager.');
+          setSaving(false);
+          return;
+        }
+        const authStatus = await createManagerAuthAccount(normalizedEmail, password);
         await apiRequest<{ user: User }>('/api/users', {
           method: 'POST',
           body: JSON.stringify({
@@ -229,7 +241,9 @@ export function ManagerFormModal({
           }),
         });
         await onSaved(
-          `Added manager ${fullName.trim()} (${normalizedEmail}). They can now sign in with their Google account.`
+          authStatus === 'already-exists'
+            ? `Added manager ${fullName.trim()} (${normalizedEmail}). Login already existed—use "Reset Password" if they need a new password.`
+            : `Added manager ${fullName.trim()} (${normalizedEmail}). Share their email, password, and the Manager Login link (#manager).`
         );
         onClose();
       }
@@ -244,7 +258,7 @@ export function ManagerFormModal({
     <Modal
       open={open}
       title={editingManager ? `Edit Manager — ${editingManager.fullName}` : 'Add Manager'}
-      description="Register the manager's Google email address so they can sign in individually for their assigned branch."
+      description="Create an individual email & password login for the branch manager."
       onClose={onClose}
       maxWidthClass="max-w-md"
     >
@@ -267,9 +281,9 @@ export function ManagerFormModal({
           />
         </Field>
         <Field
-          label="Google Email (Login ID)"
+          label="Login Email"
           htmlFor="om-mgr-email"
-          hint="The manager must sign in using this exact Google account."
+          hint="The manager uses this email on the Manager Login screen."
         >
           <input
             id="om-mgr-email"
@@ -277,10 +291,43 @@ export function ManagerFormModal({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="e.g. rahul.sharma@gmail.com"
+            placeholder="e.g. rahul.sharma@salon.com"
             className={`${inputClass} font-mono`}
           />
         </Field>
+        {!editingManager ? (
+          <Field
+            label="Login Password"
+            htmlFor="om-mgr-password"
+            hint="Minimum 6 characters. Share this securely with the manager."
+          >
+            <div className="relative">
+              <input
+                id="om-mgr-password"
+                type={showPassword ? 'text' : 'password'}
+                required
+                minLength={6}
+                autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Set initial password"
+                className={`${inputClass} pr-10 font-mono`}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
+          </Field>
+        ) : (
+          <p className="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] px-3 py-2 text-[11px] text-[#4B5563]">
+            To change this manager&rsquo;s password, click <strong>Reset Password</strong> next to their name in the Branch Managers table.
+          </p>
+        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Mobile" htmlFor="om-mgr-mobile">
             <input

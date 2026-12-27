@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from './firebase.ts';
 import type {
@@ -21,7 +21,7 @@ import {
 } from './lib/firestoreBackend.ts';
 import { AppShell } from './components/AppShell.tsx';
 import { AttendanceView } from './components/AttendanceView.tsx';
-import { AuthScreen } from './components/AuthScreen.tsx';
+import { AuthScreen, type LoginPortal } from './components/AuthScreen.tsx';
 import { BranchesView } from './components/BranchesView.tsx';
 import { DailySaleView } from './components/DailySaleView.tsx';
 import { ExpensesView } from './components/ExpensesView.tsx';
@@ -53,17 +53,30 @@ export default function App() {
   const [runPnLTarget, setRunPnLTarget] = useState<{ branchId?: string; monthKey?: string } | null>(null);
   const [pnlSavedBanner, setPnlSavedBanner] = useState<string | null>(null);
 
+  const pendingPortalRef = useRef<LoginPortal | null>(null);
+
   const loadWorkspace = useCallback(async () => {
     const payload = await apiRequest<WorkspacePayload>('/api/workspace');
     setWorkspace(payload);
     setUser(payload.user);
   }, []);
 
-  const hydrateSessionWorkspace = useCallback(async () => {
+  const hydrateSessionWorkspace = useCallback(async (expectedPortal?: LoginPortal) => {
     setAuthError(null);
-    await resolveAuthenticatedSession();
-    await loadWorkspace();
-    setSection('dashboard');
+    const portalToCheck = expectedPortal ?? pendingPortalRef.current ?? undefined;
+    try {
+      await resolveAuthenticatedSession(portalToCheck);
+      pendingPortalRef.current = null;
+      await loadWorkspace();
+      setSection('dashboard');
+    } catch (err) {
+      pendingPortalRef.current = null;
+      resetFirestoreSession();
+      if (auth.currentUser) {
+        await signOut(auth);
+      }
+      throw err;
+    }
   }, [loadWorkspace]);
 
   useEffect(() => {
@@ -75,7 +88,6 @@ export default function App() {
       if (!firebaseUser) {
         resetFirestoreSession();
         setSignedInEmail(null);
-        setAuthError(null);
         setUser(null);
         setWorkspace(null);
         setBooting(false);
@@ -84,7 +96,7 @@ export default function App() {
 
       setSignedInEmail(firebaseUser.email);
       try {
-        await hydrateSessionWorkspace();
+        await hydrateSessionWorkspace(pendingPortalRef.current ?? undefined);
       } catch (err) {
         resetFirestoreSession();
         setUser(null);
@@ -92,7 +104,7 @@ export default function App() {
         setAuthError(
           err instanceof Error
             ? err.message
-            : 'This Google account is not authorized to access SalonLedger.'
+            : 'This account is not authorized to access SalonLedger.'
         );
       } finally {
         if (active) setBooting(false);
@@ -130,7 +142,10 @@ export default function App() {
   if (!user || !workspace) {
     return (
       <AuthScreen
-        onSignedIn={hydrateSessionWorkspace}
+        onBeforeSignIn={(portal) => {
+          pendingPortalRef.current = portal;
+          setAuthError(null);
+        }}
         externalError={authError}
         signedInEmail={signedInEmail}
       />
