@@ -260,11 +260,11 @@ export function ManagerDashboard({
     <div className="space-y-4 lg:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-[#15803D]">Quick Action Tasks</p>
-          <h2 className="mt-0.5 text-xl sm:text-2xl font-semibold tracking-tight text-[#111827] truncate">
+          <p className="text-xs font-medium text-[#32545E]">Quick Action Tasks</p>
+          <h2 className="mt-0.5 text-xl sm:text-2xl font-semibold tracking-tight text-[#0F172A] truncate">
             {currentBranch?.name ?? 'Assigned Branch'}
           </h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
+          <p className="text-xs text-[#64748B] mt-0.5">
             {currentBranch?.code} · {currentBranch?.city} · Today {summary?.today ?? ''}
           </p>
         </div>
@@ -273,7 +273,7 @@ export function ManagerDashboard({
           <select
             value={branchId}
             onChange={(e) => setBranchId(e.target.value)}
-            className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-base lg:text-sm text-[#111827] min-h-[44px] lg:min-h-[42px]"
+            className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-base lg:text-sm text-[#0F172A] min-h-[44px] lg:min-h-[42px]"
           >
             {branches.map((b) => (
               <option key={b.id} value={b.id}>
@@ -289,44 +289,44 @@ export function ManagerDashboard({
 
       {/* Sequential Quick Action Tasks Checklist */}
       <Surface className="overflow-hidden">
-        <div className="px-4 py-3.5 sm:px-5 border-b border-[#E5E7EB]">
+        <div className="px-4 py-3.5 sm:px-5 border-b border-[#E6E2D6]">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
-              <h3 className="text-sm font-semibold text-[#111827]">Closing Checklist</h3>
-              <p className="text-xs text-[#6B7280] mt-0.5">
+              <h3 className="text-sm font-semibold text-[#0F172A]">Closing Checklist</h3>
+              <p className="text-xs text-[#64748B] mt-0.5">
                 {completedCount === tasks.length
                   ? 'All closing tasks completed. Everything is recorded on the Owner Dashboard.'
                   : 'Submit each task before closing. Submitted logs appear on the Owner Dashboard.'}
               </p>
             </div>
-            <span className="font-mono text-xs font-semibold text-[#15803D] tabular-nums whitespace-nowrap shrink-0">
+            <span className="font-mono text-xs font-semibold text-[#32545E] tabular-nums whitespace-nowrap shrink-0">
               {summary ? `${completedCount}/${tasks.length} done` : '—'}
             </span>
           </div>
-          <div className="mt-2.5 h-1.5 w-full rounded-full bg-[#E5E7EB] overflow-hidden">
+          <div className="mt-2.5 h-1.5 w-full rounded-full bg-[#E6E2D6] overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#15803D] transition-all duration-200"
+              className="h-full rounded-full bg-[#32545E] transition-all duration-200"
               style={{ width: `${summary ? progressPct : 0}%` }}
             />
           </div>
         </div>
 
         {!summary ? (
-          <div className="px-4 py-6 text-center text-xs text-[#6B7280]">Loading today’s checklist…</div>
+          <div className="px-4 py-6 text-center text-xs text-[#64748B]">Loading today’s checklist…</div>
         ) : currentTask ? (
-          <div className="divide-y divide-[#E5E7EB]">
+          <div className="divide-y divide-[#E6E2D6]">
             {/* Current Active Step (expanded) */}
-            <div className="p-4 sm:p-5 bg-[#F0FDF4]/60">
+            <div className="p-4 sm:p-5 bg-[#EAF0F2]/60">
               <div className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#15803D] text-white text-xs font-semibold font-mono">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#32545E] text-white text-xs font-semibold font-mono">
                   {completedCount + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-[#15803D]">Next task</p>
-                  <h4 className="mt-0.5 text-base font-semibold text-[#111827]">
+                  <p className="text-xs font-medium text-[#32545E]">Next task</p>
+                  <h4 className="mt-0.5 text-base font-semibold text-[#0F172A]">
                     {currentTask.label}
                   </h4>
-                  <p className="mt-0.5 text-xs text-[#4B5563]">{currentTask.hint}</p>
+                  <p className="mt-0.5 text-xs text-[#475569]">{currentTask.hint}</p>
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <Button
                       variant="primary"
@@ -357,7 +357,7 @@ export function ManagerDashboard({
 
             {/* Remaining Pending Tasks */}
             {upcomingTasks.length > 0 ? (
-              <div className="divide-y divide-[#E5E7EB]">
+              <div className="divide-y divide-[#E6E2D6]">
                 {upcomingTasks.map((task, idx) => {
                   const Icon = task.icon;
                   return (
@@ -373,11 +373,11 @@ export function ManagerDashboard({
                         }}
                         className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer min-h-[40px]"
                       >
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#D1D5DB] text-[11px] font-mono text-[#6B7280]">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#CBD5E1] text-[11px] font-mono text-[#64748B]">
                           {completedCount + idx + 2}
                         </span>
-                        <Icon className="h-4 w-4 text-[#6B7280] shrink-0" />
-                        <span className="text-sm font-medium text-[#374151] truncate">
+                        <Icon className="h-4 w-4 text-[#64748B] shrink-0" />
+                        <span className="text-sm font-medium text-[#334155] truncate">
                           {task.label}
                         </span>
                       </button>
@@ -386,7 +386,7 @@ export function ManagerDashboard({
                           <button
                             type="button"
                             onClick={() => markManualDone(task.id)}
-                            className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111827] cursor-pointer min-h-[36px]"
+                            className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#64748B] hover:bg-[#FAF5DE] hover:text-[#0F172A] cursor-pointer min-h-[36px]"
                           >
                             Skip
                           </button>
@@ -397,7 +397,7 @@ export function ManagerDashboard({
                             setNotice(null);
                             setOpenTask(task.id);
                           }}
-                          className="p-2 rounded-md text-[#6B7280] hover:bg-[#F3F4F6] cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
+                          className="p-2 rounded-md text-[#64748B] hover:bg-[#FAF5DE] cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
                           aria-label={`Open ${task.label}`}
                         >
                           <ChevronRight className="h-4 w-4" />
@@ -410,11 +410,11 @@ export function ManagerDashboard({
             ) : null}
           </div>
         ) : (
-          <div className="p-4 sm:p-5 bg-[#F0FDF4]/60 flex items-center gap-3">
-            <CheckCircle2 className="h-6 w-6 text-[#15803D] shrink-0" />
+          <div className="p-4 sm:p-5 bg-[#EAF0F2]/60 flex items-center gap-3">
+            <CheckCircle2 className="h-6 w-6 text-[#32545E] shrink-0" />
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-[#166534]">Ready to close salon</p>
-              <p className="text-xs text-[#15803D]">
+              <p className="text-sm font-semibold text-[#27434B]">Ready to close salon</p>
+              <p className="text-xs text-[#32545E]">
                 Every closing task for {summary.today} is complete and recorded on the Owner Dashboard.
               </p>
             </div>
@@ -423,14 +423,14 @@ export function ManagerDashboard({
 
         {/* Collapsed Completed Tasks Toggle */}
         {summary && completedTasks.length > 0 ? (
-          <div className="border-t border-[#E5E7EB]">
+          <div className="border-t border-[#E6E2D6]">
             <button
               type="button"
               onClick={() => setShowCompleted((v) => !v)}
-              className="w-full px-4 py-3 sm:px-5 flex items-center justify-between gap-2 text-xs font-medium text-[#6B7280] hover:bg-[#F8FAFC] cursor-pointer min-h-[44px]"
+              className="w-full px-4 py-3 sm:px-5 flex items-center justify-between gap-2 text-xs font-medium text-[#64748B] hover:bg-[#FBF9F2] cursor-pointer min-h-[44px]"
             >
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[#15803D]" />
+                <Check className="h-3.5 w-3.5 text-[#32545E]" />
                 <span>Completed ({completedTasks.length})</span>
               </span>
               <ChevronDown
@@ -441,17 +441,17 @@ export function ManagerDashboard({
               />
             </button>
             {showCompleted ? (
-              <div className="divide-y divide-[#E5E7EB] border-t border-[#E5E7EB] bg-[#F8FAFC]">
+              <div className="divide-y divide-[#E6E2D6] border-t border-[#E6E2D6] bg-[#FBF9F2]">
                 {completedTasks.map((task) => (
                   <div
                     key={task.id}
                     className="px-4 py-2.5 sm:px-5 flex items-center justify-between gap-3"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <CheckCircle2 className="h-4 w-4 text-[#15803D] shrink-0" />
+                      <CheckCircle2 className="h-4 w-4 text-[#32545E] shrink-0" />
                       <div className="min-w-0">
-                        <p className="text-sm text-[#4B5563] line-through truncate">{task.label}</p>
-                        <p className="text-[11px] text-[#6B7280] truncate">
+                        <p className="text-sm text-[#475569] line-through truncate">{task.label}</p>
+                        <p className="text-[11px] text-[#64748B] truncate">
                           {task.autoNote || 'Marked none today'}
                         </p>
                       </div>
@@ -461,7 +461,7 @@ export function ManagerDashboard({
                         <button
                           type="button"
                           onClick={() => undoManualDone(task.id)}
-                          className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#6B7280] hover:bg-white hover:text-[#111827] cursor-pointer min-h-[36px]"
+                          className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#64748B] hover:bg-white hover:text-[#0F172A] cursor-pointer min-h-[36px]"
                         >
                           Undo
                         </button>
@@ -472,7 +472,7 @@ export function ManagerDashboard({
                           setNotice(null);
                           setOpenTask(task.id);
                         }}
-                        className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#15803D] hover:bg-white cursor-pointer min-h-[36px]"
+                        className="rounded-md px-2.5 py-1.5 text-xs font-medium text-[#32545E] hover:bg-white cursor-pointer min-h-[36px]"
                       >
                         {task.id === 'attendance' ? 'Update' : 'Add'}
                       </button>
@@ -492,24 +492,24 @@ export function ManagerDashboard({
           role="region"
           aria-label="Selected total breakdown"
         >
-          <Surface className="p-4 shadow-lg lg:shadow-none border-[#BBF7D0] bg-white">
+          <Surface className="p-4 shadow-lg lg:shadow-none border-[#BFD0D5] bg-white">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-[#15803D]">
+                <p className="text-xs font-medium text-[#32545E]">
                   {activeTotalTab === 'sale'
                     ? 'Sale (till date)'
                     : activeTotalTab === 'expenses'
                       ? 'Expenses (till date)'
                       : 'Salaries (till date)'}
                 </p>
-                <p className="mt-0.5 font-mono text-xl font-semibold text-[#111827] tabular-nums">
+                <p className="mt-0.5 font-mono text-xl font-semibold text-[#0F172A] tabular-nums">
                   {activeTotalTab === 'sale'
                     ? formatINR(summary.monthTotalSales)
                     : activeTotalTab === 'expenses'
                       ? formatINR(summary.monthExpensesTotal)
                       : formatINR(summary.monthTotalSalariesTillDate)}
                 </p>
-                <p className="mt-1 text-xs text-[#6B7280]">
+                <p className="mt-1 text-xs text-[#64748B]">
                   {activeTotalTab === 'sale'
                     ? `${summary.monthDailySaleCount} daily sale ${summary.monthDailySaleCount === 1 ? 'entry' : 'entries'} · Cash received ${formatINR(summary.monthCashReceivedTotal)}`
                     : activeTotalTab === 'expenses'
@@ -520,14 +520,14 @@ export function ManagerDashboard({
               <button
                 type="button"
                 onClick={() => setActiveTotalTab(null)}
-                className="p-2 -mr-1 -mt-1 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6] cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center"
+                className="p-2 -mr-1 -mt-1 rounded-lg text-[#64748B] hover:bg-[#FAF5DE] cursor-pointer min-h-[40px] min-w-[40px] flex items-center justify-center"
                 aria-label="Close breakdown"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="mt-3 flex items-center justify-between gap-2">
-              <p className="text-[11px] text-[#6B7280]">Full logs are recorded in Owner Dashboard.</p>
+              <p className="text-[11px] text-[#64748B]">Full logs are recorded in Owner Dashboard.</p>
               {activeTotalTab === 'sale' ? (
                 <Button
                   size="sm"
@@ -562,9 +562,9 @@ export function ManagerDashboard({
       <div
         role="tablist"
         aria-label="Monthly totals till date"
-        className="fixed bottom-0 inset-x-0 z-30 border-t border-[#E5E7EB] bg-white/95 backdrop-blur-md pb-safe lg:sticky lg:bottom-0 lg:mt-2 lg:rounded-xl lg:border lg:overflow-hidden"
+        className="fixed bottom-0 inset-x-0 z-30 border-t border-[#E6E2D6] bg-white/95 backdrop-blur-md pb-safe lg:sticky lg:bottom-0 lg:mt-2 lg:rounded-xl lg:border lg:overflow-hidden"
       >
-        <div className="grid grid-cols-3 divide-x divide-[#E5E7EB]">
+        <div className="grid grid-cols-3 divide-x divide-[#E6E2D6]">
           {(
             [
               {
@@ -599,13 +599,13 @@ export function ManagerDashboard({
                 className={cn(
                   'relative flex flex-col items-center justify-center px-1.5 py-2 min-h-[60px] lg:min-h-[68px] transition-colors cursor-pointer min-w-0',
                   isActive
-                    ? 'bg-[#F0FDF4] text-[#15803D]'
-                    : 'bg-white text-[#4B5563] hover:bg-[#F8FAFC]'
+                    ? 'bg-[#EAF0F2] text-[#32545E]'
+                    : 'bg-white text-[#475569] hover:bg-[#FBF9F2]'
                 )}
               >
                 {isActive ? (
                   <span
-                    className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#15803D]"
+                    className="absolute top-0 inset-x-4 h-0.5 rounded-full bg-[#32545E]"
                     aria-hidden="true"
                   />
                 ) : null}
@@ -616,7 +616,7 @@ export function ManagerDashboard({
                 <span
                   className={cn(
                     'mt-0.5 font-mono text-xs sm:text-sm lg:text-base font-semibold tabular-nums truncate max-w-full',
-                    isActive ? 'text-[#15803D]' : 'text-[#111827]'
+                    isActive ? 'text-[#32545E]' : 'text-[#0F172A]'
                   )}
                 >
                   {tab.value}

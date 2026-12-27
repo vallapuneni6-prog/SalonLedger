@@ -126,14 +126,14 @@ export function BranchesView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#111827]">Branches &amp; Managers</h2>
-          <p className="text-xs text-[#6B7280]">
+          <h2 className="text-lg font-semibold text-[#0F172A]">Branches &amp; Managers</h2>
+          <p className="text-xs text-[#64748B]">
             Add salon branches with targets, then create individual email &amp; password logins for each branch manager.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="secondary" size="sm" onClick={copyManagerPortalLink}>
-            {copiedLink ? <Check className="h-4 w-4 text-[#15803D]" /> : <Link2 className="h-4 w-4" />}
+            {copiedLink ? <Check className="h-4 w-4 text-[#32545E]" /> : <Link2 className="h-4 w-4" />}
             {copiedLink ? 'Copied Login Link' : 'Manager Login Link'}
           </Button>
           <Button
@@ -173,30 +173,30 @@ export function BranchesView({
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <h3 className="text-base font-semibold text-[#111827]">{branch.name}</h3>
-                    <p className="text-xs text-[#6B7280] mt-0.5">
+                    <h3 className="text-base font-semibold text-[#0F172A]">{branch.name}</h3>
+                    <p className="text-xs text-[#64748B] mt-0.5">
                       {branch.location || branch.city} ·{' '}
-                      <span className={branch.isActive ? 'text-[#15803D] font-medium' : 'text-[#B91C1C] font-medium'}>
+                      <span className={branch.isActive ? 'text-[#32545E] font-medium' : 'text-[#B91C1C] font-medium'}>
                         {branch.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </p>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-[11px] text-[#6B7280]">Branch Target</p>
-                    <p className="font-mono text-sm font-semibold text-[#111827] tabular-nums">
+                    <p className="text-[11px] text-[#64748B]">Branch Target</p>
+                    <p className="font-mono text-sm font-semibold text-[#0F172A] tabular-nums">
                       {formatINR(branch.target ?? 0)}
                     </p>
                   </div>
                 </div>
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#4B5563]">
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#475569]">
                   <p>
-                    Manager: <span className="font-medium text-[#111827]">{mgr ? mgr.fullName : 'Unassigned'}</span>
+                    Manager: <span className="font-medium text-[#0F172A]">{mgr ? mgr.fullName : 'Unassigned'}</span>
                     {mgr?.mobile ? ` · ${mgr.mobile}` : ''}
                   </p>
                   <p>
                     Opening ({monthKey}):{' '}
                     {openingBalances.has(branch.id) ? (
-                      <span className="font-mono font-semibold text-[#15803D] tabular-nums">
+                      <span className="font-mono font-semibold text-[#32545E] tabular-nums">
                         {formatINR(openingBalances.get(branch.id)!.amount)}
                       </span>
                     ) : (
@@ -205,7 +205,7 @@ export function BranchesView({
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#E5E7EB]">
+              <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-[#E6E2D6]">
                 <Button
                   size="sm"
                   variant="secondary"
@@ -246,21 +246,21 @@ export function BranchesView({
       </div>
 
       <Surface className="overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E5E7EB]">
-          <h3 className="text-sm font-semibold text-[#111827]">Branch Managers</h3>
-          <p className="text-xs text-[#6B7280]">
+        <div className="px-5 py-4 border-b border-[#E6E2D6]">
+          <h3 className="text-sm font-semibold text-[#0F172A]">Branch Managers</h3>
+          <p className="text-xs text-[#64748B]">
             Each manager signs in on the separate Manager Login portal ({`${typeof window !== 'undefined' ? window.location.origin : ''}/#manager`}) with their own email and password.
           </p>
         </div>
         {managers.length === 0 ? (
-          <div className="p-8 text-center text-xs text-[#6B7280]">
+          <div className="p-8 text-center text-xs text-[#64748B]">
             No branch manager accounts created yet. Click &ldquo;Add Manager&rdquo; to add one.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#6B7280]">
+                <tr className="border-b border-[#E6E2D6] bg-[#FBF9F2] text-xs font-medium text-[#64748B]">
                   <th className="px-5 py-3">Name &amp; Login Email</th>
                   <th className="px-4 py-3">Mobile</th>
                   <th className="px-4 py-3">Branch</th>
@@ -270,32 +270,32 @@ export function BranchesView({
                   <th className="px-5 py-3 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-[#E6E2D6]">
                 {managers.map((m) => {
                   const assignedBranches = m.branchIds
                     .map((id) => branches.find((b) => b.id === id))
                     .filter((b): b is Branch => Boolean(b));
                   const syncedTarget = assignedBranches.reduce((sum, b) => sum + (b.target ?? 0), 0);
                   return (
-                    <tr key={m.id} className="hover:bg-[#F8FAFC]">
+                    <tr key={m.id} className="hover:bg-[#FBF9F2]">
                       <td className="px-5 py-3">
-                        <div className="font-medium text-[#111827] whitespace-nowrap">{m.fullName}</div>
-                        <div className="text-xs font-mono text-[#6B7280]">{m.email}</div>
+                        <div className="font-medium text-[#0F172A] whitespace-nowrap">{m.fullName}</div>
+                        <div className="text-xs font-mono text-[#64748B]">{m.email}</div>
                       </td>
-                      <td className="px-4 py-3 text-xs font-mono text-[#4B5563] whitespace-nowrap">
+                      <td className="px-4 py-3 text-xs font-mono text-[#475569] whitespace-nowrap">
                         {m.mobile || '—'}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#374151]">
+                      <td className="px-4 py-3 text-xs text-[#334155]">
                         {assignedBranches.map((b) => b.name).join(', ') || 'Unassigned'}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs text-[#111827] tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3 text-right font-mono text-xs text-[#0F172A] tabular-nums whitespace-nowrap">
                         {formatINR(m.salary ?? 0)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono text-xs font-semibold text-[#15803D] tabular-nums whitespace-nowrap">
+                      <td className="px-4 py-3 text-right font-mono text-xs font-semibold text-[#32545E] tabular-nums whitespace-nowrap">
                         {formatINR(syncedTarget)}
                       </td>
                       <td className="px-4 py-3 text-xs whitespace-nowrap">
-                        <span className={m.isActive ? 'text-[#15803D] font-medium' : 'text-[#6B7280]'}>
+                        <span className={m.isActive ? 'text-[#32545E] font-medium' : 'text-[#64748B]'}>
                           {m.isActive ? 'Active' : 'Inactive'}
                         </span>
                       </td>
@@ -325,7 +325,7 @@ export function BranchesView({
                           <button
                             type="button"
                             onClick={() => setDeleteManagerTarget(m)}
-                            className="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer"
+                            className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer"
                             aria-label={`Delete manager ${m.fullName}`}
                             title="Delete manager"
                           >

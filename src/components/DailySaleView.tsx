@@ -265,8 +265,8 @@ export function DailySaleView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold tracking-tight text-[#111827]">Daily Sale</h2>
-          <p className="text-xs text-[#6B7280] mt-0.5">
+          <h2 className="text-xl font-semibold tracking-tight text-[#0F172A]">Daily Sale</h2>
+          <p className="text-xs text-[#64748B] mt-0.5">
             Track the day&apos;s total sale and cash received. All logged entries appear below.
           </p>
         </div>
@@ -282,43 +282,43 @@ export function DailySaleView({
       {/* Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Surface className="p-4">
-          <p className="text-xs text-[#6B7280]">Total Sale</p>
-          <p className="mt-1.5 font-mono text-xl font-semibold text-[#111827] tabular-nums">
+          <p className="text-xs text-[#64748B]">Total Sale</p>
+          <p className="mt-1.5 font-mono text-xl font-semibold text-[#0F172A] tabular-nums">
             {formatINR(totals.totalSale)}
           </p>
-          <p className="mt-0.5 text-xs text-[#6B7280]">
+          <p className="mt-0.5 text-xs text-[#64748B]">
             {filteredSales.length} {filteredSales.length === 1 ? 'entry' : 'entries'}
           </p>
         </Surface>
         <Surface className="p-4">
-          <p className="text-xs text-[#6B7280]">Cash Received</p>
-          <p className="mt-1.5 font-mono text-xl font-semibold text-[#15803D] tabular-nums">
+          <p className="text-xs text-[#64748B]">Cash Received</p>
+          <p className="mt-1.5 font-mono text-xl font-semibold text-[#32545E] tabular-nums">
             {formatINR(totals.totalCash)}
           </p>
-          <p className="mt-0.5 text-xs text-[#6B7280]">Cash in drawer</p>
+          <p className="mt-0.5 text-xs text-[#64748B]">Cash in drawer</p>
         </Surface>
         <Surface className="p-4">
-          <p className="text-xs text-[#6B7280]">Card Payments</p>
-          <p className="mt-1.5 font-mono text-xl font-semibold text-[#111827] tabular-nums">
+          <p className="text-xs text-[#64748B]">Card Payments</p>
+          <p className="mt-1.5 font-mono text-xl font-semibold text-[#0F172A] tabular-nums">
             {formatINR(totals.totalCard)}
           </p>
-          <p className="mt-0.5 text-xs text-[#6B7280]">POS / card machine</p>
+          <p className="mt-0.5 text-xs text-[#64748B]">POS / card machine</p>
         </Surface>
         <Surface className="p-4">
-          <p className="text-xs text-[#6B7280]">UPI Payments</p>
-          <p className={cn('mt-1.5 font-mono text-xl font-semibold tabular-nums', totals.totalUpi < 0 ? 'text-[#B45309]' : 'text-[#111827]')}>
+          <p className="text-xs text-[#64748B]">UPI Payments</p>
+          <p className={cn('mt-1.5 font-mono text-xl font-semibold tabular-nums', totals.totalUpi < 0 ? 'text-[#B45309]' : 'text-[#0F172A]')}>
             {formatINR(totals.totalUpi)}
           </p>
-          <p className="mt-0.5 text-xs text-[#6B7280]">Sale − Cash − Card</p>
+          <p className="mt-0.5 text-xs text-[#64748B]">Sale − Cash − Card</p>
         </Surface>
       </div>
 
       {/* Log Table */}
       <Surface className="overflow-hidden">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-4 border-b border-[#E5E7EB]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-5 py-4 border-b border-[#E6E2D6]">
           <div>
-            <h3 className="text-sm font-semibold text-[#111827]">Daily Sale Log</h3>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <h3 className="text-sm font-semibold text-[#0F172A]">Daily Sale Log</h3>
+            <p className="text-xs text-[#64748B] mt-0.5">
               Newest dates appear first
             </p>
           </div>
@@ -327,7 +327,7 @@ export function DailySaleView({
               <select
                 value={branchFilter}
                 onChange={(e) => setBranchFilter(e.target.value)}
-                className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs text-[#111827] min-h-[36px]"
+                className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs text-[#0F172A] min-h-[36px]"
               >
                 <option value="ALL">All Branches</option>
                 {branches.map((b) => (
@@ -340,7 +340,7 @@ export function DailySaleView({
             <select
               value={monthFilter}
               onChange={(e) => setMonthFilter(e.target.value)}
-              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs text-[#111827] min-h-[36px]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs text-[#0F172A] min-h-[36px]"
             >
               <option value="ALL">All Months</option>
               {availableMonths.map((m) => (
@@ -362,7 +362,7 @@ export function DailySaleView({
         </div>
 
         {loading ? (
-          <div className="px-6 py-10 text-center text-sm text-[#6B7280]">Loading daily sales…</div>
+          <div className="px-6 py-10 text-center text-sm text-[#64748B]">Loading daily sales…</div>
         ) : filteredSales.length === 0 ? (
           <EmptyState
             title="No daily sale entries yet"
@@ -372,7 +372,7 @@ export function DailySaleView({
           />
         ) : (
           <>
-            <div className="lg:hidden divide-y divide-[#E5E7EB]">
+            <div className="lg:hidden divide-y divide-[#E6E2D6]">
               {filteredSales.map((row) => {
                 const card = row.cardPayment ?? 0;
                 const upi = row.upiPayment ?? row.totalSale - row.cashReceived - card;
@@ -380,10 +380,10 @@ export function DailySaleView({
                   <div key={row.id} className="px-4 py-3.5 space-y-2">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold text-[#111827] font-mono tabular-nums">
+                        <p className="text-sm font-semibold text-[#0F172A] font-mono tabular-nums">
                           {formatINR(row.totalSale)}
                         </p>
-                        <p className="text-xs text-[#6B7280] mt-0.5">
+                        <p className="text-xs text-[#64748B] mt-0.5">
                           <span className="font-mono">{formatShortDate(row.saleDate)}</span>
                           {user.role === 'OWNER' && branches.length > 1 ? ` · ${branchMap.get(row.branchId)?.name ?? 'Branch'}` : ''}
                         </p>
@@ -392,7 +392,7 @@ export function DailySaleView({
                         <button
                           type="button"
                           onClick={() => startEdit(row)}
-                          className="rounded-lg p-2 border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
+                          className="rounded-lg p-2 border border-[#E6E2D6] text-[#475569] hover:bg-[#FAF5DE] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
                           aria-label={`Edit daily sale for ${row.saleDate}`}
                         >
                           <Edit3 className="h-4 w-4" />
@@ -401,7 +401,7 @@ export function DailySaleView({
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(row)}
-                            className="rounded-lg p-2 border border-[#E5E7EB] text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
+                            className="rounded-lg p-2 border border-[#E6E2D6] text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
                             aria-label={`Delete daily sale for ${row.saleDate}`}
                           >
                             <Trash2 className="h-4 w-4" />
@@ -410,17 +410,17 @@ export function DailySaleView({
                       </div>
                     </div>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                      <span className="text-[#15803D] font-mono tabular-nums">
+                      <span className="text-[#32545E] font-mono tabular-nums">
                         Cash: {formatINR(row.cashReceived)}
                       </span>
-                      <span className="text-[#4B5563] font-mono tabular-nums">
+                      <span className="text-[#475569] font-mono tabular-nums">
                         Card: {formatINR(card)}
                       </span>
-                      <span className={cn('font-mono tabular-nums', upi < 0 ? 'text-[#B45309]' : 'text-[#4B5563]')}>
+                      <span className={cn('font-mono tabular-nums', upi < 0 ? 'text-[#B45309]' : 'text-[#475569]')}>
                         UPI: {formatINR(upi)}
                       </span>
                     </div>
-                    {row.remarks ? <p className="text-xs text-[#6B7280]">{row.remarks}</p> : null}
+                    {row.remarks ? <p className="text-xs text-[#64748B]">{row.remarks}</p> : null}
                   </div>
                 );
               })}
@@ -428,7 +428,7 @@ export function DailySaleView({
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-[11px] font-medium uppercase tracking-wide text-[#6B7280]">
+                  <tr className="border-b border-[#E6E2D6] bg-[#FBF9F2] text-[11px] font-medium uppercase tracking-wide text-[#64748B]">
                     <th className="py-3 px-4">Date</th>
                     {user.role === 'OWNER' && branches.length > 1 ? <th className="py-3 px-4">Branch</th> : null}
                     <th className="py-3 px-4 text-right">Sale for the Day</th>
@@ -439,38 +439,38 @@ export function DailySaleView({
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#F3F4F6] text-sm">
+                <tbody className="divide-y divide-[#FAF5DE] text-sm">
                   {filteredSales.map((row) => {
                     const card = row.cardPayment ?? 0;
                     const upi = row.upiPayment ?? row.totalSale - row.cashReceived - card;
                     return (
                       <tr key={row.id} className="hover:bg-[#F9FAFB] transition-colors">
-                        <td className="py-3 px-4 whitespace-nowrap font-medium text-[#111827]">
+                        <td className="py-3 px-4 whitespace-nowrap font-medium text-[#0F172A]">
                           {formatShortDate(row.saleDate)}
                         </td>
                         {user.role === 'OWNER' && branches.length > 1 ? (
-                          <td className="py-3 px-4 whitespace-nowrap text-[#4B5563]">
+                          <td className="py-3 px-4 whitespace-nowrap text-[#475569]">
                             {branchMap.get(row.branchId)?.name ?? 'Branch'}
                           </td>
                         ) : null}
-                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-[#111827] whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums font-medium text-[#0F172A] whitespace-nowrap">
                           {formatINR(row.totalSale)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums text-[#15803D] whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums text-[#32545E] whitespace-nowrap">
                           {formatINR(row.cashReceived)}
                         </td>
-                        <td className="py-3 px-4 text-right font-mono tabular-nums text-[#4B5563] whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono tabular-nums text-[#475569] whitespace-nowrap">
                           {formatINR(card)}
                         </td>
                         <td
                           className={cn(
                             'py-3 px-4 text-right font-mono tabular-nums whitespace-nowrap',
-                            upi < 0 ? 'text-[#B45309]' : 'text-[#4B5563]'
+                            upi < 0 ? 'text-[#B45309]' : 'text-[#475569]'
                           )}
                         >
                           {formatINR(upi)}
                         </td>
-                        <td className="py-3 px-4 text-[#6B7280] max-w-[260px] truncate">
+                        <td className="py-3 px-4 text-[#64748B] max-w-[260px] truncate">
                           {row.remarks || '—'}
                         </td>
                         <td className="py-3 px-4 whitespace-nowrap">
@@ -478,7 +478,7 @@ export function DailySaleView({
                             <button
                               type="button"
                               onClick={() => startEdit(row)}
-                              className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111827] cursor-pointer"
+                              className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#FAF5DE] hover:text-[#0F172A] cursor-pointer"
                               title="Edit entry"
                               aria-label={`Edit daily sale for ${row.saleDate}`}
                             >
@@ -488,7 +488,7 @@ export function DailySaleView({
                               <button
                                 type="button"
                                 onClick={() => setDeleteTarget(row)}
-                                className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer"
+                                className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer"
                                 title="Delete entry"
                                 aria-label={`Delete daily sale for ${row.saleDate}`}
                               >
@@ -607,8 +607,8 @@ export function DailySaleView({
                 placeholder="0"
                 className={cn(
                   inputClass,
-                  'font-mono tabular-nums bg-[#F8FAFC] cursor-default',
-                  hasPreview && computedUpi < 0 ? 'text-[#B45309] border-[#F59E0B]' : 'text-[#111827]'
+                  'font-mono tabular-nums bg-[#FBF9F2] cursor-default',
+                  hasPreview && computedUpi < 0 ? 'text-[#B45309] border-[#F59E0B]' : 'text-[#0F172A]'
                 )}
               />
             </Field>

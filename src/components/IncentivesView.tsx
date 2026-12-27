@@ -162,8 +162,8 @@ export function IncentivesView({
     <div className="space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-[#111827]">Package Incentives</h2>
-          <p className="text-xs text-[#6B7280]">
+          <h2 className="text-lg font-semibold text-[#0F172A]">Package Incentives</h2>
+          <p className="text-xs text-[#64748B]">
             Package incentives are automatically calculated at 5% for all staff.
           </p>
         </div>
@@ -173,7 +173,7 @@ export function IncentivesView({
             <select
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
-              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-medium min-h-[40px]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium min-h-[40px]"
             >
               <option value="ALL">All Branches</option>
               {branches.map((b) => (
@@ -196,18 +196,18 @@ export function IncentivesView({
 
       {error ? <NoticeBanner tone="error">{error}</NoticeBanner> : null}
 
-      <div className="flex items-center justify-between text-xs text-[#6B7280] px-1">
+      <div className="flex items-center justify-between text-xs text-[#64748B] px-1">
         <span>
           {rows.length} package sale{rows.length === 1 ? '' : 's'} · Duplicate ref &amp; manual entries blocked
         </span>
-        <span className="font-mono font-semibold text-[#111827] tabular-nums">
+        <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
           Total Incentives: {formatINR(totalIncentives, true)}
         </span>
       </div>
 
       <Surface className="overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-xs text-[#6B7280]">Loading incentives…</div>
+          <div className="p-8 text-center text-xs text-[#64748B]">Loading incentives…</div>
         ) : rows.length === 0 ? (
           <EmptyState
             title="No package incentives recorded"
@@ -217,24 +217,24 @@ export function IncentivesView({
           />
         ) : (
           <>
-            <div className="lg:hidden divide-y divide-[#E5E7EB]">
+            <div className="lg:hidden divide-y divide-[#E6E2D6]">
               {rows.map((r) => (
                 <div key={r.id} className="px-4 py-3.5 flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-sm font-medium text-[#111827] truncate">
+                      <p className="text-sm font-medium text-[#0F172A] truncate">
                         {staffMap.get(r.staffId)?.fullName ?? 'Staff'}
                       </p>
-                      <p className="font-mono text-sm font-semibold tabular-nums text-[#15803D] whitespace-nowrap">
+                      <p className="font-mono text-sm font-semibold tabular-nums text-[#32545E] whitespace-nowrap">
                         {formatINR(r.incentiveAmount, true)}
                       </p>
                     </div>
-                    <p className="text-xs text-[#6B7280] mt-0.5">
+                    <p className="text-xs text-[#64748B] mt-0.5">
                       <span className="font-mono">{formatShortDate(r.saleDate)}</span>
                       {r.externalRefId ? ` · Inv ${r.externalRefId}` : ''}
                       {user.role === 'OWNER' ? ` · ${branchMap.get(r.branchId)?.name ?? 'Branch'}` : ''}
                     </p>
-                    <p className="text-[11px] font-mono text-[#4B5563] mt-1">
+                    <p className="text-[11px] font-mono text-[#475569] mt-1">
                       Pkg {formatINR(r.packageValue)} · {r.incentivePctSnapshot}%
                     </p>
                   </div>
@@ -242,7 +242,7 @@ export function IncentivesView({
                     <button
                       type="button"
                       onClick={() => openEdit(r)}
-                      className="p-2 rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
+                      className="p-2 rounded-lg border border-[#E6E2D6] text-[#475569] hover:bg-[#FAF5DE] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
                       aria-label="Edit incentive"
                     >
                       <Edit3 className="h-4 w-4" />
@@ -251,7 +251,7 @@ export function IncentivesView({
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(r)}
-                        className="p-2 rounded-lg border border-[#E5E7EB] text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
+                        className="p-2 rounded-lg border border-[#E6E2D6] text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
                         aria-label="Delete incentive"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -264,7 +264,7 @@ export function IncentivesView({
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#6B7280]">
+                  <tr className="border-b border-[#E6E2D6] bg-[#FBF9F2] text-xs font-medium text-[#64748B]">
                     <th className="px-4 py-3">Date</th>
                     {user.role === 'OWNER' ? <th className="px-4 py-3">Branch</th> : null}
                     <th className="px-4 py-3">Staff</th>
@@ -275,37 +275,37 @@ export function IncentivesView({
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-[#E6E2D6]">
                   {rows.map((r) => (
-                    <tr key={r.id} className="hover:bg-[#F8FAFC]">
-                      <td className="px-4 py-3 font-mono text-xs text-[#374151] whitespace-nowrap">
+                    <tr key={r.id} className="hover:bg-[#FBF9F2]">
+                      <td className="px-4 py-3 font-mono text-xs text-[#334155] whitespace-nowrap">
                         {formatShortDate(r.saleDate)}
                       </td>
                       {user.role === 'OWNER' ? (
-                        <td className="px-4 py-3 text-xs text-[#374151] whitespace-nowrap">
+                        <td className="px-4 py-3 text-xs text-[#334155] whitespace-nowrap">
                           {branchMap.get(r.branchId)?.name ?? 'Branch'}
                         </td>
                       ) : null}
-                      <td className="px-4 py-3 font-medium text-[#111827] whitespace-nowrap">
+                      <td className="px-4 py-3 font-medium text-[#0F172A] whitespace-nowrap">
                         {staffMap.get(r.staffId)?.fullName ?? 'Staff'}
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-[#374151] whitespace-nowrap">
+                      <td className="px-4 py-3 font-mono text-xs text-[#334155] whitespace-nowrap">
                         {r.externalRefId || '—'}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#374151] whitespace-nowrap">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#334155] whitespace-nowrap">
                         {formatINR(r.packageValue)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#4B5563] whitespace-nowrap">
+                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#475569] whitespace-nowrap">
                         {r.incentivePctSnapshot}%
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[#15803D] whitespace-nowrap">
+                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[#32545E] whitespace-nowrap">
                         {formatINR(r.incentiveAmount, true)}
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => openEdit(r)}
-                          className="p-1.5 text-[#4B5563] hover:text-[#111827] cursor-pointer"
+                          className="p-1.5 text-[#475569] hover:text-[#0F172A] cursor-pointer"
                           aria-label="Edit incentive"
                         >
                           <Edit3 className="h-4 w-4" />
@@ -314,7 +314,7 @@ export function IncentivesView({
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(r)}
-                            className="p-1.5 text-[#6B7280] hover:text-[#B91C1C] cursor-pointer"
+                            className="p-1.5 text-[#64748B] hover:text-[#B91C1C] cursor-pointer"
                             aria-label="Delete incentive"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -414,11 +414,11 @@ export function IncentivesView({
             </Field>
           </div>
 
-          <div className="rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 flex items-center justify-between text-xs">
-            <span className="text-[#166534]">
+          <div className="rounded-lg border border-[#BFD0D5] bg-[#EAF0F2] px-4 py-3 flex items-center justify-between text-xs">
+            <span className="text-[#27434B]">
               Locked Snapshot Calculation ({effectivePctPreview}% of {formatINR(Number(form.packageValue) || 0)})
             </span>
-            <span className="font-mono text-sm font-semibold text-[#15803D] tabular-nums">
+            <span className="font-mono text-sm font-semibold text-[#32545E] tabular-nums">
               {formatINR(previewIncentive, true)}
             </span>
           </div>

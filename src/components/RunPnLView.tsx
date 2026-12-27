@@ -253,20 +253,20 @@ export function RunPnLView({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[160px]">
-            <label className="block text-[11px] font-medium text-[#6B7280] mb-1">Month</label>
+            <label className="block text-[11px] font-medium text-[#64748B] mb-1">Month</label>
             <input
               type="month"
               value={monthKey}
               onChange={(e) => setMonthKey(e.target.value)}
-              className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-mono min-h-[40px]"
+              className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-mono min-h-[40px]"
             />
           </div>
           <div className="min-w-[200px]">
-            <label className="block text-[11px] font-medium text-[#6B7280] mb-1">Branch</label>
+            <label className="block text-[11px] font-medium text-[#64748B] mb-1">Branch</label>
             <select
               value={branchId}
               onChange={(e) => setBranchId(e.target.value)}
-              className="w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-medium min-h-[40px]"
+              className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium min-h-[40px]"
             >
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -284,7 +284,7 @@ export function RunPnLView({
             disabled={!previewPnL}
             onClick={() => previewPnL && exportPnLToExcel(previewPnL)}
           >
-            <FileSpreadsheet className="h-3.5 w-3.5 text-[#15803D]" />
+            <FileSpreadsheet className="h-3.5 w-3.5 text-[#32545E]" />
             Export Excel
           </Button>
           <Button
@@ -328,29 +328,29 @@ export function RunPnLView({
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <Surface className="lg:col-span-8 overflow-hidden">
-          <div className="px-4 sm:px-5 py-4 border-b border-[#E5E7EB] flex flex-wrap items-center justify-between gap-3">
+          <div className="px-4 sm:px-5 py-4 border-b border-[#E6E2D6] flex flex-wrap items-center justify-between gap-3">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <Calculator className="h-4 w-4 text-[#15803D] shrink-0" />
-                <h2 className="text-base font-semibold text-[#111827] truncate">
+                <Calculator className="h-4 w-4 text-[#32545E] shrink-0" />
+                <h2 className="text-base font-semibold text-[#0F172A] truncate">
                   Profit &amp; Loss Statement
                 </h2>
               </div>
-              <p className="text-xs text-[#6B7280] mt-0.5 truncate">
+              <p className="text-xs text-[#64748B] mt-0.5 truncate">
                 {selectedBranch?.name ?? 'Select branch'} · {formatMonthLabel(monthKey)} ({startDate} to {endDate}) · INR
               </p>
             </div>
-            <span className="text-[11px] font-medium text-[#15803D] bg-[#F0FDF4] border border-[#BBF7D0] px-2.5 py-1 rounded-full whitespace-nowrap">
+            <span className="text-[11px] font-medium text-[#32545E] bg-[#EAF0F2] border border-[#BFD0D5] px-2.5 py-1 rounded-full whitespace-nowrap">
               {existingReport ? 'Saved report' : 'Draft preview'}
             </span>
           </div>
 
           {loading || !previewPnL ? (
-            <div className="p-8 text-center text-xs text-[#6B7280]">Loading month figures…</div>
+            <div className="p-8 text-center text-xs text-[#64748B]">Loading month figures…</div>
           ) : (
-            <div className="divide-y divide-[#E5E7EB] text-sm">
+            <div className="divide-y divide-[#E6E2D6] text-sm">
               {/* Revenue Section */}
-              <div className="px-4 sm:px-5 py-2.5 bg-[#F8FAFC] text-xs font-semibold text-[#374151]">
+              <div className="px-4 sm:px-5 py-2.5 bg-[#FBF9F2] text-xs font-semibold text-[#334155]">
                 Revenue (Daily Sale Log)
               </div>
               <StatementRow
@@ -371,9 +371,9 @@ export function RunPnLView({
               />
 
               {/* Operating Expenses Section */}
-              <div className="px-4 sm:px-5 py-2.5 bg-[#F8FAFC] flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#374151]">Operating Expenses</span>
-                <span className="text-[11px] text-[#6B7280]">
+              <div className="px-4 sm:px-5 py-2.5 bg-[#FBF9F2] flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-[#334155]">Operating Expenses</span>
+                <span className="text-[11px] text-[#64748B]">
                   Enter manual fields below
                 </span>
               </div>
@@ -436,10 +436,10 @@ export function RunPnLView({
               />
 
               {/* Bottom Line */}
-              <div className="px-4 sm:px-5 py-4 bg-[#F0FDF4] flex flex-wrap items-center justify-between gap-4">
+              <div className="px-4 sm:px-5 py-4 bg-[#EAF0F2] flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-semibold text-[#111827]">Operating Profit</p>
-                  <p className="text-xs text-[#4B5563]">
+                  <p className="text-sm font-semibold text-[#0F172A]">Operating Profit</p>
+                  <p className="text-xs text-[#475569]">
                     Total Revenue − Total Operating Expenses
                     {previewPnL.operatingMarginPct !== null
                       ? ` · Margin ${previewPnL.operatingMarginPct.toFixed(1)}%`
@@ -450,9 +450,9 @@ export function RunPnLView({
                   className={cn(
                     'font-mono text-xl font-semibold tabular-nums whitespace-nowrap',
                     previewPnL.operatingProfit === null
-                      ? 'text-[#6B7280]'
+                      ? 'text-[#64748B]'
                       : previewPnL.operatingProfit >= 0
-                        ? 'text-[#15803D]'
+                        ? 'text-[#32545E]'
                         : 'text-[#B91C1C]'
                   )}
                 >
@@ -464,7 +464,7 @@ export function RunPnLView({
 
               {/* Footer Action */}
               <div className="px-4 sm:px-5 py-3.5 bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <p className="text-xs text-[#6B7280]">
+                <p className="text-xs text-[#64748B]">
                   Saves this month&apos;s snapshot for <strong>{selectedBranch?.name}</strong> under P&amp;L Reports.
                 </p>
                 <Button
@@ -488,59 +488,59 @@ export function RunPnLView({
 
         {/* Separately Tracked Items */}
         <Surface className="lg:col-span-4 overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E5E7EB]">
-            <h3 className="text-sm font-semibold text-[#111827]">Separately Tracked Items</h3>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+          <div className="px-5 py-4 border-b border-[#E6E2D6]">
+            <h3 className="text-sm font-semibold text-[#0F172A]">Separately Tracked Items</h3>
+            <p className="text-xs text-[#64748B] mt-0.5">
               Reference totals tracked outside manual OpEx rows.
             </p>
           </div>
           {previewPnL ? (
-            <div className="divide-y divide-[#E5E7EB] text-sm">
+            <div className="divide-y divide-[#E6E2D6] text-sm">
               <div className="px-5 py-3 flex items-baseline justify-between gap-3">
                 <div>
-                  <p className="font-medium text-[#111827]">Staff Tips</p>
-                  <p className="text-xs text-[#6B7280]">Included in Incentives under OpEx</p>
+                  <p className="font-medium text-[#0F172A]">Staff Tips</p>
+                  <p className="text-xs text-[#64748B]">Included in Incentives under OpEx</p>
                 </div>
-                <span className="font-mono text-[#111827] tabular-nums">
+                <span className="font-mono text-[#0F172A] tabular-nums">
                   {formatINR(previewPnL.separateItems.staffTips)}
                 </span>
               </div>
               <div className="px-5 py-3 flex items-baseline justify-between gap-3">
                 <div>
-                  <p className="font-medium text-[#111827]">Staff Advances</p>
-                  <p className="text-xs text-[#6B7280]">Recoverable payroll advance</p>
+                  <p className="font-medium text-[#0F172A]">Staff Advances</p>
+                  <p className="text-xs text-[#64748B]">Recoverable payroll advance</p>
                 </div>
-                <span className="font-mono text-[#111827] tabular-nums">
+                <span className="font-mono text-[#0F172A] tabular-nums">
                   {formatINR(previewPnL.separateItems.staffAdvances)}
                 </span>
               </div>
               <div className="px-5 py-3 flex items-baseline justify-between gap-3">
                 <div>
-                  <p className="font-medium text-[#111827]">Owner Withdrawals</p>
-                  <p className="text-xs text-[#6B7280]">Excluded from OpEx</p>
+                  <p className="font-medium text-[#0F172A]">Owner Withdrawals</p>
+                  <p className="text-xs text-[#64748B]">Excluded from OpEx</p>
                 </div>
-                <span className="font-mono text-[#111827] tabular-nums">
+                <span className="font-mono text-[#0F172A] tabular-nums">
                   {formatINR(previewPnL.separateItems.ownerWithdrawals)}
                 </span>
               </div>
-              <div className="px-5 py-3 bg-[#F8FAFC] space-y-2">
-                <p className="text-xs font-semibold text-[#374151]">
+              <div className="px-5 py-3 bg-[#FBF9F2] space-y-2">
+                <p className="text-xs font-semibold text-[#334155]">
                   Package Accounting (No Double Counting)
                 </p>
                 <div className="flex justify-between text-xs">
-                  <span className="text-[#4B5563]">Package Collections</span>
-                  <span className="font-mono tabular-nums text-[#111827]">
+                  <span className="text-[#475569]">Package Collections</span>
+                  <span className="font-mono tabular-nums text-[#0F172A]">
                     {formatINR(previewPnL.separateItems.packageCollections)}
                   </span>
                 </div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-[#4B5563]">Service Redemptions</span>
-                  <span className="font-mono tabular-nums text-[#111827]">
+                  <span className="text-[#475569]">Service Redemptions</span>
+                  <span className="font-mono tabular-nums text-[#0F172A]">
                     {formatINR(previewPnL.separateItems.packageRedemptions)}
                   </span>
                 </div>
-                <div className="flex justify-between text-xs pt-1.5 border-t border-[#E5E7EB] font-medium">
-                  <span className="text-[#111827]">Outstanding Obligation</span>
+                <div className="flex justify-between text-xs pt-1.5 border-t border-[#E6E2D6] font-medium">
+                  <span className="text-[#0F172A]">Outstanding Obligation</span>
                   <span className="font-mono tabular-nums text-[#B45309]">
                     {formatINR(previewPnL.separateItems.outstandingPackageObligations)}
                   </span>
@@ -571,20 +571,20 @@ function StatementRow({
     <div
       className={cn(
         'px-4 sm:px-5 py-2.5 flex items-center justify-between gap-4',
-        bold && 'bg-[#F8FAFC]/60 font-semibold'
+        bold && 'bg-[#FBF9F2]/60 font-semibold'
       )}
     >
       <div className="min-w-0">
-        <p className={cn('text-[#374151]', bold && 'text-[#111827]')}>{label}</p>
+        <p className={cn('text-[#334155]', bold && 'text-[#0F172A]')}>{label}</p>
         {description ? (
-          <p className="text-[11px] font-normal text-[#6B7280] mt-0.5">{description}</p>
+          <p className="text-[11px] font-normal text-[#64748B] mt-0.5">{description}</p>
         ) : null}
       </div>
       <span
         className={cn(
           'font-mono tabular-nums shrink-0',
-          bold ? 'text-[#111827]' : 'text-[#374151]',
-          amount === null && 'text-[#6B7280] font-sans text-xs'
+          bold ? 'text-[#0F172A]' : 'text-[#334155]',
+          amount === null && 'text-[#64748B] font-sans text-xs'
         )}
       >
         {amount === null ? missingText : formatINR(amount, true)}
@@ -607,11 +607,11 @@ function ManualInputRow({
   return (
     <div className="px-4 sm:px-5 py-2.5 flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-[#374151]">{label}</p>
-        <p className="text-[11px] text-[#6B7280] mt-0.5">{description}</p>
+        <p className="text-[#334155]">{label}</p>
+        <p className="text-[11px] text-[#64748B] mt-0.5">{description}</p>
       </div>
       <div className="relative w-32 sm:w-36 shrink-0">
-        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#6B7280]">
+        <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-[#64748B]">
           ₹
         </span>
         <input
@@ -622,7 +622,7 @@ function ManualInputRow({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           aria-label={`${label} amount`}
-          className="w-full rounded-lg border border-[#D1D5DB] bg-white pl-6 pr-2.5 py-1.5 text-right text-sm font-mono tabular-nums text-[#111827] min-h-[38px] focus:border-[#15803D] focus:outline-none focus:ring-1 focus:ring-[#15803D]"
+          className="w-full rounded-lg border border-[#CBD5E1] bg-white pl-6 pr-2.5 py-1.5 text-right text-sm font-mono tabular-nums text-[#0F172A] min-h-[38px] focus:border-[#32545E] focus:outline-none focus:ring-1 focus:ring-[#32545E]"
         />
       </div>
     </div>

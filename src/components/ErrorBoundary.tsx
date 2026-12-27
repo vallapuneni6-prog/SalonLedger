@@ -37,12 +37,12 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-[#FBF9F2] flex items-center justify-center p-6">
           <Surface className="max-w-md w-full p-6 space-y-4">
-            <h1 className="text-base font-semibold text-[#111827]">
+            <h1 className="text-base font-semibold text-[#0F172A]">
               Something went wrong
             </h1>
-            <p className="text-xs text-[#4B5563] break-words">
+            <p className="text-xs text-[#475569] break-words">
               {this.state.message}
             </p>
             <Button

@@ -316,7 +316,7 @@ export function ManagerFormModal({
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -324,7 +324,7 @@ export function ManagerFormModal({
             </div>
           </Field>
         ) : (
-          <p className="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] px-3 py-2 text-[11px] text-[#4B5563]">
+          <p className="rounded-lg bg-[#FBF9F2] border border-[#E6E2D6] px-3 py-2 text-[11px] text-[#475569]">
             To change this manager&rsquo;s password, click <strong>Reset Password</strong> next to their name in the Branch Managers table.
           </p>
         )}
@@ -388,12 +388,12 @@ export function ManagerFormModal({
             type="text"
             readOnly
             value={selectedBranch ? formatINR(branchTarget) : '—'}
-            className={`${inputClass} font-mono bg-[#F8FAFC] text-[#374151] cursor-not-allowed`}
+            className={`${inputClass} font-mono bg-[#FBF9F2] text-[#334155] cursor-not-allowed`}
           />
         </Field>
 
         {editingManager ? (
-          <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer">
+          <label className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
             <input
               type="checkbox"
               checked={isActive}

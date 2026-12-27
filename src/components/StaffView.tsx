@@ -98,8 +98,8 @@ export function StaffView({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-[#111827]">Staff Directory</h2>
-          <p className="text-xs text-[#6B7280]">
+          <h2 className="text-lg font-semibold text-[#0F172A]">Staff Directory</h2>
+          <p className="text-xs text-[#64748B]">
             {visibleStaff.filter((s) => s.isActive).length} active · {visibleStaff.filter((s) => !s.isActive).length} inactive
             {user.role === 'MANAGER' ? ' · Assigned branch' : ''}
           </p>
@@ -109,7 +109,7 @@ export function StaffView({
             <select
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
-              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-medium min-h-[40px]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium min-h-[40px]"
             >
               <option value="ALL">All Branches</option>
               {branches.map((b) => (
@@ -132,7 +132,7 @@ export function StaffView({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#6B7280]">
+              <tr className="border-b border-[#E6E2D6] bg-[#FBF9F2] text-xs font-medium text-[#64748B]">
                 <th className="px-5 py-3">Staff Member</th>
                 {user.role === 'OWNER' ? <th className="px-4 py-3">Branch</th> : null}
                 <th className="px-4 py-3">Joined</th>
@@ -141,35 +141,35 @@ export function StaffView({
                 <th className="px-5 py-3 text-right">Edit</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
+            <tbody className="divide-y divide-[#E6E2D6]">
               {visibleStaff.map((s) => (
-                <tr key={s.id} className="hover:bg-[#F8FAFC]">
+                <tr key={s.id} className="hover:bg-[#FBF9F2]">
                   <td className="px-5 py-3">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-[#111827]">{s.fullName}</span>
+                      <span className="font-medium text-[#0F172A]">{s.fullName}</span>
                       {s.userId ? (
-                        <span className="rounded bg-[#F0FDF4] border border-[#BBF7D0] px-1.5 py-0.5 text-[10px] font-medium text-[#15803D] whitespace-nowrap">
+                        <span className="rounded bg-[#EAF0F2] border border-[#BFD0D5] px-1.5 py-0.5 text-[10px] font-medium text-[#32545E] whitespace-nowrap">
                           Branch Manager
                         </span>
                       ) : null}
                     </div>
-                    <div className="text-xs text-[#6B7280]">
+                    <div className="text-xs text-[#64748B]">
                       {s.roleTitle}{s.phone ? ` · ${s.phone}` : ''}
                     </div>
                   </td>
                   {user.role === 'OWNER' ? (
-                    <td className="px-4 py-3 text-xs text-[#374151] whitespace-nowrap">
+                    <td className="px-4 py-3 text-xs text-[#334155] whitespace-nowrap">
                       {branchMap.get(s.branchId)?.name ?? 'Branch'}
                     </td>
                   ) : null}
-                  <td className="px-4 py-3 font-mono text-xs text-[#4B5563] whitespace-nowrap">
+                  <td className="px-4 py-3 font-mono text-xs text-[#475569] whitespace-nowrap">
                     {formatShortDate(s.joiningDate)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#111827] whitespace-nowrap">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#0F172A] whitespace-nowrap">
                     {formatINR(s.monthlySalary)}
                   </td>
                   <td className="px-4 py-3 text-xs whitespace-nowrap">
-                    <span className={s.isActive ? 'text-[#15803D] font-medium' : 'text-[#6B7280]'}>
+                    <span className={s.isActive ? 'text-[#32545E] font-medium' : 'text-[#64748B]'}>
                       {s.isActive ? 'Active' : 'Inactive'}
                     </span>
                   </td>
@@ -177,7 +177,7 @@ export function StaffView({
                     <button
                       type="button"
                       onClick={() => openEdit(s)}
-                      className="p-1.5 text-[#4B5563] hover:text-[#111827] cursor-pointer"
+                      className="p-1.5 text-[#475569] hover:text-[#0F172A] cursor-pointer"
                       aria-label={`Edit ${s.fullName}`}
                     >
                       <Edit3 className="h-4 w-4" />
@@ -187,7 +187,7 @@ export function StaffView({
               ))}
               {visibleStaff.length === 0 ? (
                 <tr>
-                  <td colSpan={user.role === 'OWNER' ? 6 : 5} className="px-5 py-10 text-center text-xs text-[#6B7280]">
+                  <td colSpan={user.role === 'OWNER' ? 6 : 5} className="px-5 py-10 text-center text-xs text-[#64748B]">
                     No staff members in this branch yet. Click &ldquo;Add Staff&rdquo; to add the first team member.
                   </td>
                 </tr>
@@ -285,7 +285,7 @@ export function StaffView({
               className={`${inputClass} font-mono`}
             />
           </Field>
-          <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer">
+          <label className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
             <input
               type="checkbox"
               checked={form.isActive}

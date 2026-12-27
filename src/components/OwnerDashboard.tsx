@@ -129,7 +129,7 @@ export function OwnerDashboard({
     <div className="space-y-6">
       {/* Header & Filter Bar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="inline-flex items-center gap-1 rounded-lg bg-[#F1F5F9] p-1 w-fit">
+        <div className="inline-flex items-center gap-1 rounded-lg bg-[#FAF5DE] p-1 w-fit">
           {([
             ['today', 'Today'],
             ['month', 'This Month'],
@@ -141,8 +141,8 @@ export function OwnerDashboard({
               className={cn(
                 'rounded-md px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer',
                 preset === id
-                  ? 'bg-white text-[#111827] shadow-xs'
-                  : 'text-[#4B5563] hover:text-[#111827]'
+                  ? 'bg-white text-[#0F172A] shadow-xs'
+                  : 'text-[#475569] hover:text-[#0F172A]'
               )}
             >
               {label}
@@ -153,7 +153,7 @@ export function OwnerDashboard({
         <select
           value={branchId}
           onChange={(e) => setBranchId(e.target.value)}
-          className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-medium text-[#111827] min-h-[36px] w-fit"
+          className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium text-[#0F172A] min-h-[36px] w-fit"
           aria-label="Filter by branch"
         >
           <option value="ALL">All Branches</option>
@@ -176,8 +176,8 @@ export function OwnerDashboard({
       {/* Primary KPI Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <Surface className="p-4 sm:p-5">
-          <p className="text-xs text-[#6B7280]">Operating Revenue</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-[#111827] tabular-nums">
+          <p className="text-xs text-[#64748B]">Operating Revenue</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">
             {loading
               ? '…'
               : logTotals
@@ -186,31 +186,31 @@ export function OwnerDashboard({
                   ? formatINR(s.totalRevenue)
                   : 'No data'}
           </p>
-          <p className="mt-1 text-xs text-[#6B7280]">
+          <p className="mt-1 text-xs text-[#64748B]">
             Total from Daily Sale Log
           </p>
         </Surface>
 
         <Surface className="p-4 sm:p-5">
-          <p className="text-xs text-[#6B7280]">Operating Expenses</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-[#111827] tabular-nums">
+          <p className="text-xs text-[#64748B]">Operating Expenses</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">
             {loading ? '…' : formatINR(s?.totalOperatingExpenses)}
           </p>
-          <p className="mt-1 text-xs text-[#6B7280]">
+          <p className="mt-1 text-xs text-[#64748B]">
             Excludes advances &amp; draws
           </p>
         </Surface>
 
         <Surface className="p-4 sm:p-5">
-          <p className="text-xs text-[#6B7280]">Operating Profit</p>
+          <p className="text-xs text-[#64748B]">Operating Profit</p>
           <p
             className={cn(
               'mt-2 font-mono text-2xl font-semibold tabular-nums',
               s?.operatingProfit !== null && s?.operatingProfit !== undefined
                 ? s.operatingProfit >= 0
-                  ? 'text-[#15803D]'
+                  ? 'text-[#32545E]'
                   : 'text-[#B91C1C]'
-                : 'text-[#6B7280]'
+                : 'text-[#64748B]'
             )}
           >
             {loading
@@ -219,7 +219,7 @@ export function OwnerDashboard({
                 ? formatINR(s.operatingProfit)
                 : '—'}
           </p>
-          <p className="mt-1 text-xs text-[#6B7280]">
+          <p className="mt-1 text-xs text-[#64748B]">
             {data?.pnl.operatingMarginPct !== null && data?.pnl.operatingMarginPct !== undefined
               ? `${data.pnl.operatingMarginPct.toFixed(1)}% margin`
               : 'Revenue − Operating OpEx'}
@@ -227,11 +227,11 @@ export function OwnerDashboard({
         </Surface>
 
         <Surface className="p-4 sm:p-5">
-          <p className="text-xs text-[#6B7280]">Branch Target</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-[#111827] tabular-nums">
+          <p className="text-xs text-[#64748B]">Branch Target</p>
+          <p className="mt-2 font-mono text-2xl font-semibold text-[#0F172A] tabular-nums">
             {formatINR(totalBranchTarget)}
           </p>
-          <p className="mt-1 text-xs text-[#6B7280]">
+          <p className="mt-1 text-xs text-[#64748B]">
             {targetAchievementPct !== null
               ? `${targetAchievementPct}% achieved in period`
               : branchId === 'ALL'
@@ -245,20 +245,20 @@ export function OwnerDashboard({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <Surface className="p-4 flex items-baseline justify-between gap-2">
           <div>
-            <p className="text-xs text-[#6B7280]">Salaries</p>
-            <p className="mt-1 text-[11px] text-[#6B7280]">Monthly payroll (attendance + OT)</p>
+            <p className="text-xs text-[#64748B]">Salaries</p>
+            <p className="mt-1 text-[11px] text-[#64748B]">Monthly payroll (attendance + OT)</p>
           </div>
-          <p className="font-mono text-lg font-semibold text-[#111827] tabular-nums">
+          <p className="font-mono text-lg font-semibold text-[#0F172A] tabular-nums">
             {loading ? '…' : formatINR(s?.salaries)}
           </p>
         </Surface>
 
         <Surface className="p-4 flex items-baseline justify-between gap-2">
           <div>
-            <p className="text-xs text-[#6B7280]">Active Managers</p>
-            <p className="mt-1 text-[11px] text-[#6B7280]">Across {branches.filter((b) => b.isActive).length} active branches</p>
+            <p className="text-xs text-[#64748B]">Active Managers</p>
+            <p className="mt-1 text-[11px] text-[#64748B]">Across {branches.filter((b) => b.isActive).length} active branches</p>
           </div>
-          <p className="font-mono text-lg font-semibold text-[#111827] tabular-nums">
+          <p className="font-mono text-lg font-semibold text-[#0F172A] tabular-nums">
             {activeManagersCount}
           </p>
         </Surface>
@@ -266,15 +266,15 @@ export function OwnerDashboard({
 
       {/* Submitted Manager Logs Overview */}
       <Surface className="overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#E5E7EB] flex items-center justify-between gap-3">
+        <div className="px-5 py-3.5 border-b border-[#E6E2D6] flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-sm font-semibold text-[#111827]">Manager Submitted Logs</h2>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <h2 className="text-sm font-semibold text-[#0F172A]">Manager Submitted Logs</h2>
+            <p className="text-xs text-[#64748B] mt-0.5">
               {startDate} to {endDate} · Open any log to review, edit, or export
             </p>
           </div>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-[#E5E7EB]">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-px bg-[#E6E2D6]">
           {(
             [
               {
@@ -335,19 +335,19 @@ export function OwnerDashboard({
                 key={item.section}
                 type="button"
                 onClick={() => onNavigate(item.section)}
-                className="bg-white p-4 text-left hover:bg-[#F8FAFC] transition-colors cursor-pointer flex flex-col gap-1.5 min-w-0"
+                className="bg-white p-4 text-left hover:bg-[#FBF9F2] transition-colors cursor-pointer flex flex-col gap-1.5 min-w-0"
               >
-                <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#4B5563]">
+                <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#475569]">
                   <span className="inline-flex items-center gap-1.5 truncate">
-                    <Icon className="h-3.5 w-3.5 text-[#15803D] shrink-0" />
+                    <Icon className="h-3.5 w-3.5 text-[#32545E] shrink-0" />
                     <span className="truncate">{item.label}</span>
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-[#9CA3AF] shrink-0" />
                 </div>
-                <p className="font-mono text-lg font-semibold text-[#111827] tabular-nums truncate">
+                <p className="font-mono text-lg font-semibold text-[#0F172A] tabular-nums truncate">
                   {item.value}
                 </p>
-                <p className="text-[11px] text-[#6B7280] truncate">{item.sub}</p>
+                <p className="text-[11px] text-[#64748B] truncate">{item.sub}</p>
               </button>
             );
           })}
@@ -359,13 +359,13 @@ export function OwnerDashboard({
         <Surface className="lg:col-span-7 p-5">
           <div className="flex items-center justify-between gap-4 mb-4">
             <div>
-              <h2 className="text-sm font-semibold text-[#111827]">Revenue vs Operating Expenses</h2>
-              <p className="text-xs text-[#6B7280]">{startDate} to {endDate} · Daily INR totals</p>
+              <h2 className="text-sm font-semibold text-[#0F172A]">Revenue vs Operating Expenses</h2>
+              <p className="text-xs text-[#64748B]">{startDate} to {endDate} · Daily INR totals</p>
             </div>
             <button
               type="button"
               onClick={() => onNavigate('pnl')}
-              className="text-xs font-medium text-[#15803D] hover:underline whitespace-nowrap cursor-pointer"
+              className="text-xs font-medium text-[#32545E] hover:underline whitespace-nowrap cursor-pointer"
             >
               Open P&amp;L
             </button>
@@ -374,10 +374,10 @@ export function OwnerDashboard({
             {data && data.monthlyTrend.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={data.monthlyTrend} margin={{ top: 4, right: 4, left: 0, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E5E7EB" vertical={false} />
-                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#6B7280' }} axisLine={false} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E6E2D6" vertical={false} />
+                  <XAxis dataKey="label" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#6B7280' }}
+                    tick={{ fontSize: 11, fill: '#64748B' }}
                     axisLine={false}
                     tickLine={false}
                     tickFormatter={(v) => `${Math.round(Number(v) / 1000)}k`}
@@ -388,16 +388,16 @@ export function OwnerDashboard({
                     contentStyle={{
                       fontSize: '12px',
                       borderRadius: '8px',
-                      border: '1px solid #E5E7EB',
+                      border: '1px solid #E6E2D6',
                       boxShadow: 'none',
                     }}
                   />
-                  <Bar dataKey="revenue" name="Revenue" fill="#15803D" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="revenue" name="Revenue" fill="#32545E" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="expenses" name="Expenses" fill="#94A3B8" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             ) : (
-              <div className="h-full flex items-center justify-center text-xs text-[#6B7280]">
+              <div className="h-full flex items-center justify-center text-xs text-[#64748B]">
                 No daily financial entries recorded for this period.
               </div>
             )}
@@ -406,8 +406,8 @@ export function OwnerDashboard({
 
         <Surface className="lg:col-span-5 p-5">
           <div className="mb-4">
-            <h2 className="text-sm font-semibold text-[#111827]">Expense Breakdown</h2>
-            <p className="text-xs text-[#6B7280]">Operating categories only</p>
+            <h2 className="text-sm font-semibold text-[#0F172A]">Expense Breakdown</h2>
+            <p className="text-xs text-[#64748B]">Operating categories only</p>
           </div>
           <div className="space-y-3">
             {data && data.expenseByCategory.length > 0 ? (
@@ -417,14 +417,14 @@ export function OwnerDashboard({
                 return (
                   <div key={cat.name} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-[#374151] font-medium">{cat.name}</span>
-                      <span className="font-mono text-[#111827] tabular-nums">
+                      <span className="text-[#334155] font-medium">{cat.name}</span>
+                      <span className="font-mono text-[#0F172A] tabular-nums">
                         {formatINR(cat.amount)} · {pct}%
                       </span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-[#F1F5F9] overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-[#FAF5DE] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#15803D]"
+                        className="h-full rounded-full bg-[#32545E]"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
@@ -432,7 +432,7 @@ export function OwnerDashboard({
                 );
               })
             ) : (
-              <p className="text-xs text-[#6B7280] py-8 text-center">No operating expenses recorded.</p>
+              <p className="text-xs text-[#64748B] py-8 text-center">No operating expenses recorded.</p>
             )}
           </div>
         </Surface>
@@ -440,15 +440,15 @@ export function OwnerDashboard({
 
       {/* Branch-wise Performance Table */}
       <Surface className="overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-4">
+        <div className="px-5 py-4 border-b border-[#E6E2D6] flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-sm font-semibold text-[#111827]">Branch-wise Financial Performance</h2>
-            <p className="text-xs text-[#6B7280]">{startDate} to {endDate}</p>
+            <h2 className="text-sm font-semibold text-[#0F172A]">Branch-wise Financial Performance</h2>
+            <p className="text-xs text-[#64748B]">{startDate} to {endDate}</p>
           </div>
           <button
             type="button"
             onClick={() => onNavigate('branches')}
-            className="text-xs font-medium text-[#15803D] hover:underline whitespace-nowrap cursor-pointer"
+            className="text-xs font-medium text-[#32545E] hover:underline whitespace-nowrap cursor-pointer"
           >
             Manage Branches &amp; Managers
           </button>
@@ -456,7 +456,7 @@ export function OwnerDashboard({
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
-              <tr className="border-b border-[#E5E7EB] text-xs font-medium text-[#6B7280] bg-[#F8FAFC]">
+              <tr className="border-b border-[#E6E2D6] text-xs font-medium text-[#64748B] bg-[#FBF9F2]">
                 <th className="px-5 py-3">Branch</th>
                 <th className="px-4 py-3">Manager</th>
                 <th className="px-4 py-3 text-right">Target</th>
@@ -465,34 +465,34 @@ export function OwnerDashboard({
                 <th className="px-5 py-3 text-right">Operating Profit</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E7EB]">
+            <tbody className="divide-y divide-[#E6E2D6]">
               {data?.branchPerformance.map((row) => (
-                <tr key={row.branchId} className="hover:bg-[#F8FAFC]">
+                <tr key={row.branchId} className="hover:bg-[#FBF9F2]">
                   <td className="px-5 py-3">
-                    <div className="font-medium text-[#111827]">{row.branchName}</div>
-                    <div className="text-xs text-[#6B7280]">
+                    <div className="font-medium text-[#0F172A]">{row.branchName}</div>
+                    <div className="text-xs text-[#64748B]">
                       {row.location} · {row.isActive ? 'Active' : 'Inactive'}
                     </div>
                   </td>
-                  <td className="px-4 py-3 text-xs text-[#374151] whitespace-nowrap">
+                  <td className="px-4 py-3 text-xs text-[#334155] whitespace-nowrap">
                     {row.managerName ?? 'Unassigned'}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#374151]">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#334155]">
                     {formatINR(row.branchTarget)}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#111827]">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#0F172A]">
                     {row.hasValidatedRevenue ? formatINR(row.totalRevenue) : 'No data'}
                   </td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#111827]">
+                  <td className="px-4 py-3 text-right font-mono tabular-nums text-[#0F172A]">
                     {formatINR(row.totalExpenses)}
                   </td>
                   <td
                     className={cn(
                       'px-5 py-3 text-right font-mono font-semibold tabular-nums',
                       row.operatingProfit === null
-                        ? 'text-[#6B7280]'
+                        ? 'text-[#64748B]'
                         : row.operatingProfit >= 0
-                          ? 'text-[#15803D]'
+                          ? 'text-[#32545E]'
                           : 'text-[#B91C1C]'
                     )}
                   >

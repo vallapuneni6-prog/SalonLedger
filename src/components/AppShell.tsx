@@ -66,22 +66,47 @@ export function AppShell({
   const activeItem = visibleItems.find((i) => i.id === activeSection) ?? visibleItems[0];
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex flex-col lg:flex-row">
+    <div className="min-h-screen bg-[#F6F4EC] flex flex-col lg:flex-row">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-[#E5E7EB] bg-white">
-        <div className="h-16 px-6 flex items-center border-b border-[#E5E7EB]">
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-[#E6E2D6] bg-white">
+        <div className="h-16 px-5 flex items-center border-b border-[#E6E2D6]">
           <button
             type="button"
             onClick={() => onSelectSection('dashboard')}
-            className="font-display text-lg font-bold tracking-tight text-[#111827] whitespace-nowrap cursor-pointer"
+            className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-[#0F172A] whitespace-nowrap cursor-pointer"
           >
+            <span
+              className="h-8 w-8 rounded-xl bg-[#32545E] flex items-center justify-center shrink-0"
+              aria-hidden="true"
+            >
+              <svg viewBox="0 0 28 28" fill="none" className="h-5 w-5 text-[#E5C97B]">
+                <path
+                  d="M14 4L23 9.2V18.8L14 24L5 18.8V9.2L14 4Z"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M5 9.2L14 14.4L23 9.2"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M14 14.4V24"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
             SalonLedger
           </button>
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-          <div className="space-y-0.5">
-            <p className="px-3 pb-1.5 text-[11px] font-medium text-[#6B7280]">Operations</p>
+          <div className="space-y-1">
+            <p className="px-3 pb-1.5 text-[11px] font-medium text-[#64748B]">Operations</p>
             {primaryItems.map((item) => {
               const Icon = item.icon;
               const isActive = item.id === activeSection;
@@ -91,10 +116,10 @@ export function AppShell({
                   type="button"
                   onClick={() => onSelectSection(item.id)}
                   className={cn(
-                    'w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer',
+                    'w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer',
                     isActive
-                      ? 'bg-[#F0FDF4] text-[#166534]'
-                      : 'text-[#4B5563] hover:bg-[#F8FAFC] hover:text-[#111827]'
+                      ? 'bg-[#FAF5DE] text-[#32545E] border border-[#EDE3B4]'
+                      : 'border border-transparent text-[#475569] hover:bg-[#FBF9F2] hover:text-[#0F172A]'
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -105,8 +130,8 @@ export function AppShell({
           </div>
 
           {adminItems.length > 0 ? (
-            <div className="space-y-0.5">
-              <p className="px-3 pb-1.5 text-[11px] font-medium text-[#6B7280]">
+            <div className="space-y-1">
+              <p className="px-3 pb-1.5 text-[11px] font-medium text-[#64748B]">
                 {user.role === 'OWNER' ? 'Finance & Admin' : 'Team'}
               </p>
               {adminItems.map((item) => {
@@ -118,10 +143,10 @@ export function AppShell({
                     type="button"
                     onClick={() => onSelectSection(item.id)}
                     className={cn(
-                      'w-full flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer',
+                      'w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer',
                       isActive
-                        ? 'bg-[#F0FDF4] text-[#166534]'
-                        : 'text-[#4B5563] hover:bg-[#F8FAFC] hover:text-[#111827]'
+                        ? 'bg-[#FAF5DE] text-[#32545E] border border-[#EDE3B4]'
+                        : 'border border-transparent text-[#475569] hover:bg-[#FBF9F2] hover:text-[#0F172A]'
                     )}
                   >
                     <Icon className="h-4 w-4 shrink-0" />
@@ -133,17 +158,17 @@ export function AppShell({
           ) : null}
         </nav>
 
-        <div className="border-t border-[#E5E7EB] p-4 space-y-2.5">
+        <div className="border-t border-[#E6E2D6] bg-[#FBF9F2] p-4 space-y-2.5">
           <div className="text-xs">
-            <p className="font-medium text-[#111827] truncate">{user.fullName}</p>
-            <p className="text-[#6B7280] truncate">
+            <p className="font-medium text-[#0F172A] truncate">{user.fullName}</p>
+            <p className="text-[#64748B] truncate">
               {user.role === 'OWNER' ? 'Owner' : 'Branch Manager'} · {user.email}
             </p>
           </div>
           <button
             type="button"
             onClick={onSignOut}
-            className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] px-2.5 py-1.5 text-xs font-medium text-[#374151] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-medium text-[#334155] hover:bg-[#FEF2F2] hover:border-[#FECACA] hover:text-[#B91C1C] transition cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign out
@@ -154,25 +179,25 @@ export function AppShell({
       {/* Main Column */}
       <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
         {/* Top Bar (compact single row) */}
-        <header className="sticky top-0 z-30 h-13 lg:h-16 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-13 lg:h-16 border-b border-[#E6E2D6] bg-white/95 backdrop-blur-md px-4 lg:px-8 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <span className="lg:hidden font-display text-base font-bold text-[#111827] whitespace-nowrap shrink-0">
+            <span className="lg:hidden font-display text-base font-bold text-[#0F172A] whitespace-nowrap shrink-0">
               SalonLedger
             </span>
-            <span className="lg:hidden text-[#D1D5DB]" aria-hidden="true">/</span>
-            <h1 className="text-sm lg:text-base font-semibold text-[#111827] truncate">
+            <span className="lg:hidden text-[#CBD5E1]" aria-hidden="true">/</span>
+            <h1 className="text-sm lg:text-base font-semibold text-[#0F172A] truncate">
               {activeItem.label}
             </h1>
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden sm:inline text-xs text-[#6B7280] whitespace-nowrap">
+            <span className="hidden sm:inline text-xs text-[#64748B] whitespace-nowrap">
               {user.role === 'OWNER' ? 'Owner · All Branches' : 'Manager · Assigned Branch'} · INR
             </span>
             <button
               type="button"
               onClick={() => setMoreOpen(true)}
-              className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg text-[#374151] hover:bg-[#F3F4F6] cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center h-9 w-9 rounded-lg text-[#334155] hover:bg-[#FAF5DE] cursor-pointer"
               aria-label="Open menu"
             >
               <Menu className="h-5 w-5" />
@@ -198,7 +223,7 @@ export function AppShell({
         <nav
           aria-label="Mobile navigation"
           className={cn(
-            'lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E5E7EB] bg-white/95 backdrop-blur-md grid px-1 pb-safe',
+            'lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[#E6E2D6] bg-white/95 backdrop-blur-md grid px-1 pb-safe',
             visibleItems.length <= 2 ? 'grid-cols-3' : 'grid-cols-5'
           )}
         >
@@ -212,7 +237,7 @@ export function AppShell({
                 onClick={() => onSelectSection(item.id)}
                 className={cn(
                   'flex flex-col items-center justify-center gap-1 text-[11px] font-medium cursor-pointer h-16 min-h-[44px]',
-                  isActive ? 'text-[#15803D]' : 'text-[#6B7280]'
+                  isActive ? 'text-[#32545E]' : 'text-[#64748B]'
                 )}
               >
                 <Icon className="h-4 w-4" />
@@ -223,7 +248,7 @@ export function AppShell({
           <button
             type="button"
             onClick={() => setMoreOpen(true)}
-            className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#6B7280] cursor-pointer h-16 min-h-[44px]"
+            className="flex flex-col items-center justify-center gap-1 text-[11px] font-medium text-[#64748B] cursor-pointer h-16 min-h-[44px]"
           >
             <Menu className="h-4 w-4" />
             <span>More</span>
@@ -234,19 +259,19 @@ export function AppShell({
       {/* Mobile Drawer Sheet */}
       {moreOpen ? (
         <div
-          className="lg:hidden fixed inset-0 z-50 bg-[#111827]/40 flex justify-end"
+          className="lg:hidden fixed inset-0 z-50 bg-[#0F172A]/40 flex justify-end"
           onClick={() => setMoreOpen(false)}
         >
           <div
-            className="w-72 max-w-[85vw] bg-white h-full border-l border-[#E5E7EB] flex flex-col"
+            className="w-72 max-w-[85vw] bg-white h-full border-l border-[#E6E2D6] flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="h-14 px-4 border-b border-[#E5E7EB] flex items-center justify-between">
-              <span className="font-display text-base font-bold text-[#111827]">Menu</span>
+            <div className="h-14 px-4 border-b border-[#E6E2D6] bg-[#FBF9F2] flex items-center justify-between">
+              <span className="font-display text-base font-bold text-[#0F172A]">Menu</span>
               <button
                 type="button"
                 onClick={() => setMoreOpen(false)}
-                className="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F3F4F6]"
+                className="p-1.5 rounded-lg text-[#64748B] hover:bg-[#FAF5DE]"
                 aria-label="Close menu"
               >
                 <X className="h-5 w-5" />
@@ -265,10 +290,10 @@ export function AppShell({
                       setMoreOpen(false);
                     }}
                     className={cn(
-                      'w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium min-h-[44px]',
+                      'w-full flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium min-h-[44px]',
                       isActive
-                        ? 'bg-[#F0FDF4] text-[#166534]'
-                        : 'text-[#374151] hover:bg-[#F8FAFC]'
+                        ? 'bg-[#FAF5DE] text-[#32545E] border border-[#EDE3B4]'
+                        : 'border border-transparent text-[#334155] hover:bg-[#FBF9F2]'
                     )}
                   >
                     <Icon className="h-4 w-4" />
@@ -277,10 +302,10 @@ export function AppShell({
                 );
               })}
             </div>
-            <div className="border-t border-[#E5E7EB] p-4 space-y-2.5">
+            <div className="border-t border-[#E6E2D6] bg-[#FBF9F2] p-4 space-y-2.5">
               <div className="text-xs">
-                <p className="font-medium text-[#111827]">{user.fullName}</p>
-                <p className="text-[#6B7280]">{user.role} · {user.email}</p>
+                <p className="font-medium text-[#0F172A]">{user.fullName}</p>
+                <p className="text-[#64748B]">{user.role} · {user.email}</p>
               </div>
               <Button size="sm" variant="secondary" className="w-full" onClick={onSignOut}>
                 Sign out

@@ -104,11 +104,11 @@ export function PnLView({
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="block text-[11px] font-medium text-[#6B7280] mb-1">Branch</label>
+            <label className="block text-[11px] font-medium text-[#64748B] mb-1">Branch</label>
             <select
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
-              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-medium min-h-[40px]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-medium min-h-[40px]"
             >
               <option value="ALL">All Branches</option>
               {branches.map((b) => (
@@ -119,19 +119,19 @@ export function PnLView({
             </select>
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-[#6B7280] mb-1">Month</label>
+            <label className="block text-[11px] font-medium text-[#64748B] mb-1">Month</label>
             <div className="flex items-center gap-1.5">
               <input
                 type="month"
                 value={monthFilter}
                 onChange={(e) => setMonthFilter(e.target.value)}
-                className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-1.5 text-xs font-mono min-h-[40px]"
+                className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-1.5 text-xs font-mono min-h-[40px]"
               />
               {monthFilter ? (
                 <button
                   type="button"
                   onClick={() => setMonthFilter('')}
-                  className="text-xs font-medium text-[#6B7280] hover:text-[#111827] px-2 min-h-[40px] cursor-pointer"
+                  className="text-xs font-medium text-[#64748B] hover:text-[#0F172A] px-2 min-h-[40px] cursor-pointer"
                 >
                   Clear
                 </button>
@@ -147,7 +147,7 @@ export function PnLView({
             disabled={reports.length === 0}
             onClick={() => exportSavedPnLReportsToExcel(reports)}
           >
-            <FileSpreadsheet className="h-3.5 w-3.5 text-[#15803D]" />
+            <FileSpreadsheet className="h-3.5 w-3.5 text-[#32545E]" />
             Export Excel
           </Button>
           <Button variant="primary" size="sm" onClick={() => onRunNew()}>
@@ -158,7 +158,7 @@ export function PnLView({
       </div>
 
       {highlightBanner ? (
-        <div className="rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-2.5 text-xs font-medium text-[#15803D] flex items-center justify-between gap-3">
+        <div className="rounded-lg border border-[#BFD0D5] bg-[#EAF0F2] px-4 py-2.5 text-xs font-medium text-[#32545E] flex items-center justify-between gap-3">
           <span className="inline-flex items-center gap-2">
             <Check className="h-3.5 w-3.5 shrink-0" />
             {highlightBanner}
@@ -180,32 +180,32 @@ export function PnLView({
       {/* Summary Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <Surface className="p-4">
-          <p className="text-xs text-[#6B7280]">Saved Reports</p>
-          <p className="mt-1.5 font-mono text-xl font-semibold text-[#111827] tabular-nums">
+          <p className="text-xs text-[#64748B]">Saved Reports</p>
+          <p className="mt-1.5 font-mono text-xl font-semibold text-[#0F172A] tabular-nums">
             {reports.length}
           </p>
         </Surface>
         <Surface className="p-4">
-          <p className="text-xs text-[#6B7280]">Total Revenue</p>
-          <p className="mt-1.5 font-mono text-xl font-semibold text-[#111827] tabular-nums">
+          <p className="text-xs text-[#64748B]">Total Revenue</p>
+          <p className="mt-1.5 font-mono text-xl font-semibold text-[#0F172A] tabular-nums">
             {formatINR(totals.totalRevenue)}
           </p>
         </Surface>
         <Surface className="p-4">
-          <p className="text-xs text-[#6B7280]">Total OpEx</p>
-          <p className="mt-1.5 font-mono text-xl font-semibold text-[#111827] tabular-nums">
+          <p className="text-xs text-[#64748B]">Total OpEx</p>
+          <p className="mt-1.5 font-mono text-xl font-semibold text-[#0F172A] tabular-nums">
             {formatINR(totals.totalOpEx)}
           </p>
         </Surface>
         <Surface className="p-4">
-          <p className="text-xs text-[#6B7280]">Operating Profit</p>
+          <p className="text-xs text-[#64748B]">Operating Profit</p>
           <p
             className={cn(
               'mt-1.5 font-mono text-xl font-semibold tabular-nums',
               totals.netProfit === null
-                ? 'text-[#6B7280]'
+                ? 'text-[#64748B]'
                 : totals.netProfit >= 0
-                  ? 'text-[#15803D]'
+                  ? 'text-[#32545E]'
                   : 'text-[#B91C1C]'
             )}
           >
@@ -216,21 +216,21 @@ export function PnLView({
 
       {/* Saved Reports Table / Cards */}
       <Surface className="overflow-hidden">
-        <div className="px-4 sm:px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between gap-3">
+        <div className="px-4 sm:px-5 py-4 border-b border-[#E6E2D6] flex items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-[#111827]">Saved P&amp;L Reports</h2>
-            <p className="text-xs text-[#6B7280]">
+            <h2 className="text-base font-semibold text-[#0F172A]">Saved P&amp;L Reports</h2>
+            <p className="text-xs text-[#64748B]">
               Branch-wise and month-wise snapshots saved from Run P &amp; L
             </p>
           </div>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-xs text-[#6B7280]">Loading saved reports…</div>
+          <div className="p-8 text-center text-xs text-[#64748B]">Loading saved reports…</div>
         ) : reports.length === 0 ? (
           <div className="p-10 text-center space-y-3">
-            <p className="text-sm font-medium text-[#111827]">No saved P&amp;L reports yet</p>
-            <p className="text-xs text-[#6B7280] max-w-md mx-auto">
+            <p className="text-sm font-medium text-[#0F172A]">No saved P&amp;L reports yet</p>
+            <p className="text-xs text-[#64748B] max-w-md mx-auto">
               Go to <strong>Run P &amp; L</strong>, choose a month and branch, enter manual expenses, and click <strong>Run Payroll &amp; Save P&amp;L</strong> to record it here.
             </p>
             <Button variant="primary" size="sm" onClick={() => onRunNew()}>
@@ -244,7 +244,7 @@ export function PnLView({
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs whitespace-nowrap">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-[#6B7280] font-medium">
+                  <tr className="border-b border-[#E6E2D6] bg-[#FBF9F2] text-[#64748B] font-medium">
                     <th className="px-4 py-3">Month</th>
                     <th className="px-3 py-3">Branch</th>
                     <th className="px-3 py-3 text-right">Revenue</th>
@@ -262,57 +262,57 @@ export function PnLView({
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-[#E6E2D6]">
                   {reports.map((r) => (
                     <tr
                       key={r.id}
-                      className="hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                      className="hover:bg-[#FBF9F2] transition-colors cursor-pointer"
                       onClick={() => setViewReport(r)}
                     >
-                      <td className="px-4 py-3 font-medium text-[#111827]">
+                      <td className="px-4 py-3 font-medium text-[#0F172A]">
                         {formatMonthLabel(r.monthKey)}
                       </td>
-                      <td className="px-3 py-3 font-medium text-[#374151]">{r.branchName}</td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#111827]">
+                      <td className="px-3 py-3 font-medium text-[#334155]">{r.branchName}</td>
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#0F172A]">
                         {r.hasValidatedRevenue ? formatINR(r.totalRevenue) : 'No data'}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#4B5563]">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#475569]">
                         {formatINR(r.rent)}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#4B5563]">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#475569]">
                         {formatINR(r.maintenance)}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#4B5563]">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#475569]">
                         {formatINR(r.royalty)}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#4B5563]">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#475569]">
                         {formatINR(r.salaries)}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#4B5563]">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#475569]">
                         {formatINR(r.incentives)}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#4B5563]">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#475569]">
                         {formatINR(r.powerBill)}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#4B5563]">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#475569]">
                         {formatINR(r.products)}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#4B5563]">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#475569]">
                         {formatINR(r.marketing)}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#4B5563]">
+                      <td className="px-3 py-3 text-right font-mono tabular-nums text-[#475569]">
                         {formatINR(r.salonExpenses)}
                       </td>
-                      <td className="px-3 py-3 text-right font-mono font-semibold tabular-nums text-[#111827]">
+                      <td className="px-3 py-3 text-right font-mono font-semibold tabular-nums text-[#0F172A]">
                         {formatINR(r.totalOperatingExpenses)}
                       </td>
                       <td
                         className={cn(
                           'px-3 py-3 text-right font-mono font-semibold tabular-nums',
                           r.operatingProfit === null
-                            ? 'text-[#6B7280]'
+                            ? 'text-[#64748B]'
                             : r.operatingProfit >= 0
-                              ? 'text-[#15803D]'
+                              ? 'text-[#32545E]'
                               : 'text-[#B91C1C]'
                         )}
                       >
@@ -326,7 +326,7 @@ export function PnLView({
                           <button
                             type="button"
                             onClick={() => setViewReport(r)}
-                            className="p-1.5 rounded-md text-[#4B5563] hover:bg-[#E5E7EB] hover:text-[#111827] cursor-pointer"
+                            className="p-1.5 rounded-md text-[#475569] hover:bg-[#E6E2D6] hover:text-[#0F172A] cursor-pointer"
                             title="View statement"
                             aria-label="View statement"
                           >
@@ -335,7 +335,7 @@ export function PnLView({
                           <button
                             type="button"
                             onClick={() => onRunNew(r.branchId, r.monthKey)}
-                            className="p-1.5 rounded-md text-[#4B5563] hover:bg-[#DCFCE7] hover:text-[#15803D] cursor-pointer"
+                            className="p-1.5 rounded-md text-[#475569] hover:bg-[#DCE6E9] hover:text-[#27434B] cursor-pointer"
                             title="Edit / Re-run"
                             aria-label="Edit / Re-run"
                           >
@@ -344,7 +344,7 @@ export function PnLView({
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(r)}
-                            className="p-1.5 rounded-md text-[#4B5563] hover:bg-[#FEE2E2] hover:text-[#B91C1C] cursor-pointer"
+                            className="p-1.5 rounded-md text-[#475569] hover:bg-[#FEE2E2] hover:text-[#B91C1C] cursor-pointer"
                             title="Delete saved report"
                             aria-label="Delete saved report"
                           >
@@ -359,23 +359,23 @@ export function PnLView({
             </div>
 
             {/* Mobile Cards */}
-            <div className="md:hidden divide-y divide-[#E5E7EB]">
+            <div className="md:hidden divide-y divide-[#E6E2D6]">
               {reports.map((r) => (
                 <div key={r.id} className="p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#111827] truncate">
+                      <p className="text-sm font-semibold text-[#0F172A] truncate">
                         {r.branchName}
                       </p>
-                      <p className="text-xs text-[#6B7280]">{formatMonthLabel(r.monthKey)}</p>
+                      <p className="text-xs text-[#64748B]">{formatMonthLabel(r.monthKey)}</p>
                     </div>
                     <p
                       className={cn(
                         'font-mono text-sm font-semibold tabular-nums shrink-0',
                         r.operatingProfit === null
-                          ? 'text-[#6B7280]'
+                          ? 'text-[#64748B]'
                           : r.operatingProfit >= 0
-                            ? 'text-[#15803D]'
+                            ? 'text-[#32545E]'
                             : 'text-[#B91C1C]'
                       )}
                     >
@@ -384,24 +384,24 @@ export function PnLView({
                   </div>
                   <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-[#6B7280]">Revenue</span>
-                      <span className="font-mono text-[#111827]">
+                      <span className="text-[#64748B]">Revenue</span>
+                      <span className="font-mono text-[#0F172A]">
                         {r.hasValidatedRevenue ? formatINR(r.totalRevenue) : 'No data'}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#6B7280]">Total OpEx</span>
-                      <span className="font-mono text-[#111827]">
+                      <span className="text-[#64748B]">Total OpEx</span>
+                      <span className="font-mono text-[#0F172A]">
                         {formatINR(r.totalOperatingExpenses)}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#6B7280]">Salaries</span>
-                      <span className="font-mono text-[#374151]">{formatINR(r.salaries)}</span>
+                      <span className="text-[#64748B]">Salaries</span>
+                      <span className="font-mono text-[#334155]">{formatINR(r.salaries)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#6B7280]">Incentives</span>
-                      <span className="font-mono text-[#374151]">{formatINR(r.incentives)}</span>
+                      <span className="text-[#64748B]">Incentives</span>
+                      <span className="font-mono text-[#334155]">{formatINR(r.incentives)}</span>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 pt-1">
@@ -426,7 +426,7 @@ export function PnLView({
                     <button
                       type="button"
                       onClick={() => setDeleteTarget(r)}
-                      className="inline-flex items-center justify-center rounded-lg border border-[#E5E7EB] px-2.5 min-h-[36px] text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                      className="inline-flex items-center justify-center rounded-lg border border-[#E6E2D6] px-2.5 min-h-[36px] text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
                       aria-label="Delete report"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -457,7 +457,7 @@ export function PnLView({
       >
         {viewReport ? (
           <div className="space-y-4">
-            <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-lg overflow-hidden text-sm">
+            <div className="divide-y divide-[#E6E2D6] border border-[#E6E2D6] rounded-lg overflow-hidden text-sm">
               <DetailRow
                 label="Total Revenue (Daily Sale Log)"
                 amount={viewReport.hasValidatedRevenue ? viewReport.totalRevenue : null}
@@ -493,10 +493,10 @@ export function PnLView({
                 amount={viewReport.totalOperatingExpenses}
                 bold
               />
-              <div className="px-4 py-3 bg-[#F0FDF4] flex items-center justify-between gap-4">
+              <div className="px-4 py-3 bg-[#EAF0F2] flex items-center justify-between gap-4">
                 <div>
-                  <p className="font-semibold text-[#111827]">Operating Profit</p>
-                  <p className="text-xs text-[#4B5563]">
+                  <p className="font-semibold text-[#0F172A]">Operating Profit</p>
+                  <p className="text-xs text-[#475569]">
                     {viewReport.operatingMarginPct !== null
                       ? `Margin ${viewReport.operatingMarginPct.toFixed(1)}%`
                       : 'Revenue − Total Operating Expenses'}
@@ -506,9 +506,9 @@ export function PnLView({
                   className={cn(
                     'font-mono text-lg font-semibold tabular-nums',
                     viewReport.operatingProfit === null
-                      ? 'text-[#6B7280]'
+                      ? 'text-[#64748B]'
                       : viewReport.operatingProfit >= 0
-                        ? 'text-[#15803D]'
+                        ? 'text-[#32545E]'
                         : 'text-[#B91C1C]'
                   )}
                 >
@@ -526,7 +526,7 @@ export function PnLView({
                   size="sm"
                   onClick={() => exportPnLToExcel(savedReportToPnLBreakdown(viewReport))}
                 >
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-[#15803D]" />
+                  <FileSpreadsheet className="h-3.5 w-3.5 text-[#32545E]" />
                   Excel
                 </Button>
                 <Button
@@ -564,7 +564,7 @@ export function PnLView({
       >
         {deleteTarget ? (
           <div className="space-y-4">
-            <p className="text-sm text-[#374151]">
+            <p className="text-sm text-[#334155]">
               Remove the saved P&amp;L report for <strong>{deleteTarget.branchName}</strong> (
               {formatMonthLabel(deleteTarget.monthKey)})? You can always re-run it from{' '}
               <strong>Run P &amp; L</strong>.
@@ -604,14 +604,14 @@ function DetailRow({
     <div
       className={cn(
         'px-4 py-2.5 flex items-center justify-between gap-4',
-        bold && 'bg-[#F8FAFC] font-semibold'
+        bold && 'bg-[#FBF9F2] font-semibold'
       )}
     >
       <div className="min-w-0">
-        <p className={cn('text-[#374151]', bold && 'text-[#111827]')}>{label}</p>
-        {sub ? <p className="text-[11px] font-normal text-[#6B7280]">{sub}</p> : null}
+        <p className={cn('text-[#334155]', bold && 'text-[#0F172A]')}>{label}</p>
+        {sub ? <p className="text-[11px] font-normal text-[#64748B]">{sub}</p> : null}
       </div>
-      <span className="font-mono tabular-nums text-[#111827] shrink-0">
+      <span className="font-mono tabular-nums text-[#0F172A] shrink-0">
         {amount === null ? 'No data' : formatINR(amount, true)}
       </span>
     </div>

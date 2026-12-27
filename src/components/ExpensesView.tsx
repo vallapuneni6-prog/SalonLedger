@@ -272,12 +272,12 @@ export function ExpensesView({
       {isOwner ? (
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold text-[#111827]">Expenses</h2>
-            <p className="text-xs text-[#6B7280] mt-0.5">
+            <h2 className="text-lg font-semibold text-[#0F172A]">Expenses</h2>
+            <p className="text-xs text-[#64748B] mt-0.5">
               Owner manages Rent, Electricity (Power Bill), Water, Internet, Products, Marketing &amp; withdrawals. Managers handle assigned branch expenses.
             </p>
           </div>
-          <div className="inline-flex rounded-lg bg-[#F1F5F9] p-1 w-fit shrink-0">
+          <div className="inline-flex rounded-lg bg-[#FAF5DE] p-1 w-fit shrink-0">
             {([
               ['ALL', 'All'],
               ['OWNER', 'Owner Overhead'],
@@ -292,7 +292,7 @@ export function ExpensesView({
                 }}
                 className={cn(
                   'rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer',
-                  roleScopeFilter === id ? 'bg-white text-[#111827] shadow-xs' : 'text-[#4B5563]'
+                  roleScopeFilter === id ? 'bg-white text-[#0F172A] shadow-xs' : 'text-[#475569]'
                 )}
               >
                 {label}
@@ -311,17 +311,17 @@ export function ExpensesView({
         <Surface className="overflow-hidden">
           <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="rounded-lg bg-[#F0FDF4] border border-[#BBF7D0] p-2 text-[#15803D] shrink-0">
+              <div className="rounded-lg bg-[#EAF0F2] border border-[#BFD0D5] p-2 text-[#32545E] shrink-0">
                 <Wallet className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-xs font-medium text-[#6B7280]">
+                <p className="text-xs font-medium text-[#64748B]">
                   Total Cash Available · {branchMap.get(activeBalanceBranchId)?.name ?? 'Branch'}
                 </p>
                 <p
                   className={cn(
                     'mt-0.5 font-mono text-2xl sm:text-3xl font-semibold tabular-nums tracking-tight',
-                    cashBalance && cashBalance.totalCashAvailable < 0 ? 'text-[#B91C1C]' : 'text-[#15803D]'
+                    cashBalance && cashBalance.totalCashAvailable < 0 ? 'text-[#B91C1C]' : 'text-[#32545E]'
                   )}
                 >
                   {balanceLoading && !cashBalance
@@ -330,7 +330,7 @@ export function ExpensesView({
                       ? formatINR(cashBalance.totalCashAvailable)
                       : '—'}
                 </p>
-                <p className="mt-0.5 text-xs text-[#6B7280]">
+                <p className="mt-0.5 text-xs text-[#64748B]">
                   {cashBalance?.isFirstDayOfMonth
                     ? 'Opening balance set by Owner + cash received today'
                     : 'Yesterday’s balance after cash expenses + cash received today'}
@@ -339,7 +339,7 @@ export function ExpensesView({
             </div>
 
             <div className="flex items-center gap-2 self-start sm:self-center">
-              <label htmlFor="cash-bal-date" className="text-xs text-[#6B7280] whitespace-nowrap">
+              <label htmlFor="cash-bal-date" className="text-xs text-[#64748B] whitespace-nowrap">
                 As of
               </label>
               <input
@@ -347,24 +347,24 @@ export function ExpensesView({
                 type="date"
                 value={balanceDate}
                 onChange={(e) => setBalanceDate(e.target.value)}
-                className="rounded-lg border border-[#D1D5DB] bg-white px-2.5 py-1.5 text-xs font-mono text-[#111827] min-h-[36px]"
+                className="rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-xs font-mono text-[#0F172A] min-h-[36px]"
               />
             </div>
           </div>
 
           {cashBalance ? (
             <>
-              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E5E7EB] border-t border-[#E5E7EB] bg-[#F8FAFC]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E6E2D6] border-t border-[#E6E2D6] bg-[#FBF9F2]">
                 <div className="px-5 py-3">
-                  <p className="text-[11px] font-medium text-[#6B7280]">
+                  <p className="text-[11px] font-medium text-[#64748B]">
                     {cashBalance.isFirstDayOfMonth
                       ? 'Month Opening Balance (1st)'
                       : "Yesterday's Balance (After Expenses)"}
                   </p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-[#111827] tabular-nums">
+                  <p className="mt-1 font-mono text-sm font-semibold text-[#0F172A] tabular-nums">
                     {formatINR(cashBalance.yesterdayBalanceAfterExpenses)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                  <p className="mt-0.5 text-[11px] text-[#64748B]">
                     {cashBalance.isFirstDayOfMonth
                       ? cashBalance.openingBalanceSet
                         ? cashBalance.openingBalanceRemarks || `Set by Owner for ${monthLabel}`
@@ -374,30 +374,30 @@ export function ExpensesView({
                 </div>
 
                 <div className="px-5 py-3">
-                  <p className="text-[11px] font-medium text-[#6B7280]">
+                  <p className="text-[11px] font-medium text-[#64748B]">
                     Cash Received ({formatShortDate(cashBalance.date)})
                   </p>
-                  <p className="mt-1 font-mono text-sm font-semibold text-[#15803D] tabular-nums">
+                  <p className="mt-1 font-mono text-sm font-semibold text-[#32545E] tabular-nums">
                     + {formatINR(cashBalance.cashReceivedToday)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                  <p className="mt-0.5 text-[11px] text-[#64748B]">
                     From Daily Sale cash entries
                   </p>
                 </div>
 
                 <div className="px-5 py-3">
-                  <p className="text-[11px] font-medium text-[#6B7280]">
+                  <p className="text-[11px] font-medium text-[#64748B]">
                     Closing Cash (After Today&apos;s Expenses)
                   </p>
                   <p
                     className={cn(
                       'mt-1 font-mono text-sm font-semibold tabular-nums',
-                      cashBalance.closingCashBalance < 0 ? 'text-[#B91C1C]' : 'text-[#111827]'
+                      cashBalance.closingCashBalance < 0 ? 'text-[#B91C1C]' : 'text-[#0F172A]'
                     )}
                   >
                     {formatINR(cashBalance.closingCashBalance)}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-[#6B7280]">
+                  <p className="mt-0.5 text-[11px] text-[#64748B]">
                     Cash expenses today: −{formatINR(cashBalance.cashExpensesToday)}
                     {cashBalance.nonCashExpensesToday > 0
                       ? ` · Non-cash: ${formatINR(cashBalance.nonCashExpensesToday)}`
@@ -425,7 +425,7 @@ export function ExpensesView({
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search description or mode…"
-              className="rounded-lg border border-[#D1D5DB] bg-white pl-9 pr-3 py-2 text-xs min-h-[40px] w-56"
+              className="rounded-lg border border-[#CBD5E1] bg-white pl-9 pr-3 py-2 text-xs min-h-[40px] w-56"
             />
           </div>
 
@@ -433,7 +433,7 @@ export function ExpensesView({
             <select
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
-              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-medium min-h-[40px]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium min-h-[40px]"
             >
               <option value="ALL">All Branches</option>
               {branches.map((b) => (
@@ -447,7 +447,7 @@ export function ExpensesView({
           <select
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-medium min-h-[40px]"
+            className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium min-h-[40px]"
           >
             <option value="ALL">All Categories</option>
             {selectableCategories
@@ -485,16 +485,16 @@ export function ExpensesView({
 
       {error ? <NoticeBanner tone="error">{error}</NoticeBanner> : null}
 
-      <div className="flex items-center justify-between text-xs text-[#6B7280] px-1">
+      <div className="flex items-center justify-between text-xs text-[#64748B] px-1">
         <span>{filtered.length} entries shown</span>
-        <span className="font-mono text-[#111827] font-semibold tabular-nums">
+        <span className="font-mono text-[#0F172A] font-semibold tabular-nums">
           Total: {formatINR(totalShown)}
         </span>
       </div>
 
       <Surface className="overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-xs text-[#6B7280]">Loading expenses…</div>
+          <div className="p-8 text-center text-xs text-[#64748B]">Loading expenses…</div>
         ) : filtered.length === 0 ? (
           <EmptyState
             title="No expenses found"
@@ -504,22 +504,22 @@ export function ExpensesView({
           />
         ) : (
           <>
-            <div className="lg:hidden divide-y divide-[#E5E7EB]">
+            <div className="lg:hidden divide-y divide-[#E6E2D6]">
               {filtered.map((exp) => {
                 const cat = catMap.get(exp.categoryId);
                 return (
                   <div key={exp.id} className="px-4 py-3.5 flex items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
-                        <p className="text-sm font-medium text-[#111827] truncate">
+                        <p className="text-sm font-medium text-[#0F172A] truncate">
                           {cat?.name ?? '—'}
                         </p>
-                        <p className="font-mono text-sm font-semibold tabular-nums text-[#111827] whitespace-nowrap">
+                        <p className="font-mono text-sm font-semibold tabular-nums text-[#0F172A] whitespace-nowrap">
                           {formatINR(exp.amount)}
                         </p>
                       </div>
-                      <p className="text-xs text-[#374151] mt-0.5">{exp.description}</p>
-                      <p className="text-[11px] text-[#6B7280] mt-1">
+                      <p className="text-xs text-[#334155] mt-0.5">{exp.description}</p>
+                      <p className="text-[11px] text-[#64748B] mt-1">
                         <span className="font-mono">{formatShortDate(exp.expenseDate)}</span>
                         {' · '}
                         {exp.paymentMode}
@@ -530,7 +530,7 @@ export function ExpensesView({
                       <button
                         type="button"
                         onClick={() => openEdit(exp)}
-                        className="p-2 rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
+                        className="p-2 rounded-lg border border-[#E6E2D6] text-[#475569] hover:bg-[#FAF5DE] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
                         aria-label="Edit expense"
                       >
                         <Edit3 className="h-4 w-4" />
@@ -539,7 +539,7 @@ export function ExpensesView({
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(exp)}
-                          className="p-2 rounded-lg border border-[#E5E7EB] text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
+                          className="p-2 rounded-lg border border-[#E6E2D6] text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
                           aria-label="Delete expense"
                         >
                           <Trash2 className="h-4 w-4" />
@@ -553,7 +553,7 @@ export function ExpensesView({
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#6B7280]">
+                  <tr className="border-b border-[#E6E2D6] bg-[#FBF9F2] text-xs font-medium text-[#64748B]">
                     <th className="px-4 py-3">Date</th>
                     {user.role === 'OWNER' ? <th className="px-4 py-3">Branch</th> : null}
                     <th className="px-4 py-3">Category</th>
@@ -563,26 +563,26 @@ export function ExpensesView({
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-[#E6E2D6]">
                   {filtered.map((exp) => {
                     const cat = catMap.get(exp.categoryId);
                     return (
-                      <tr key={exp.id} className="hover:bg-[#F8FAFC]">
-                        <td className="px-4 py-3 font-mono text-xs text-[#374151] whitespace-nowrap">
+                      <tr key={exp.id} className="hover:bg-[#FBF9F2]">
+                        <td className="px-4 py-3 font-mono text-xs text-[#334155] whitespace-nowrap">
                           {formatShortDate(exp.expenseDate)}
                         </td>
                         {user.role === 'OWNER' ? (
-                          <td className="px-4 py-3 text-xs text-[#374151] whitespace-nowrap">
+                          <td className="px-4 py-3 text-xs text-[#334155] whitespace-nowrap">
                             {branchMap.get(exp.branchId)?.name ?? 'Branch'}
                           </td>
                         ) : null}
                         <td className="px-4 py-3 text-xs whitespace-nowrap">
-                          <span className="font-medium text-[#111827]">{cat?.name ?? '—'}</span>
+                          <span className="font-medium text-[#0F172A]">{cat?.name ?? '—'}</span>
                           {isOwner && cat ? (
                             <span
                               className={cn(
                                 'ml-1.5 text-[11px] font-medium',
-                                cat.allowedRole === 'OWNER' ? 'text-[#1D4ED8]' : 'text-[#15803D]'
+                                cat.allowedRole === 'OWNER' ? 'text-[#1D4ED8]' : 'text-[#32545E]'
                               )}
                             >
                               · {cat.allowedRole === 'OWNER' ? 'Owner' : 'Manager'}
@@ -592,25 +592,25 @@ export function ExpensesView({
                             <span className="text-[#B45309]"> · Separate</span>
                           ) : null}
                         </td>
-                        <td className="px-4 py-3 text-[#374151]">
+                        <td className="px-4 py-3 text-[#334155]">
                           <div>{exp.description}</div>
                           {exp.billAttachmentName ? (
-                            <div className="text-[11px] font-mono text-[#6B7280]">
+                            <div className="text-[11px] font-mono text-[#64748B]">
                               Bill: {exp.billAttachmentName}
                             </div>
                           ) : null}
                         </td>
-                        <td className="px-4 py-3 text-xs text-[#4B5563] whitespace-nowrap">
+                        <td className="px-4 py-3 text-xs text-[#475569] whitespace-nowrap">
                           {exp.paymentMode}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-[#111827] whitespace-nowrap">
+                        <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-[#0F172A] whitespace-nowrap">
                           {formatINR(exp.amount)}
                         </td>
                         <td className="px-4 py-3 text-right whitespace-nowrap">
                           <button
                             type="button"
                             onClick={() => openEdit(exp)}
-                            className="p-1.5 text-[#4B5563] hover:text-[#111827] cursor-pointer"
+                            className="p-1.5 text-[#475569] hover:text-[#0F172A] cursor-pointer"
                             aria-label="Edit expense"
                           >
                             <Edit3 className="h-4 w-4" />
@@ -619,7 +619,7 @@ export function ExpensesView({
                             <button
                               type="button"
                               onClick={() => setDeleteTarget(exp)}
-                              className="p-1.5 text-[#6B7280] hover:text-[#B91C1C] cursor-pointer"
+                              className="p-1.5 text-[#64748B] hover:text-[#B91C1C] cursor-pointer"
                               aria-label="Delete expense"
                             >
                               <Trash2 className="h-4 w-4" />
@@ -761,7 +761,7 @@ export function ExpensesView({
                   const file = e.target.files?.[0];
                   setForm({ ...form, billAttachmentName: file ? file.name : form.billAttachmentName });
                 }}
-                className="w-full text-xs text-[#4B5563] file:mr-3 file:rounded-md file:border file:border-[#D1D5DB] file:bg-white file:px-3 file:py-2 file:text-xs file:font-medium"
+                className="w-full text-xs text-[#475569] file:mr-3 file:rounded-md file:border file:border-[#CBD5E1] file:bg-white file:px-3 file:py-2 file:text-xs file:font-medium"
               />
             </Field>
           </div>
@@ -818,7 +818,7 @@ export function ExpensesView({
               <option value="MANAGER">Manager (branch expenses)</option>
             </select>
           </Field>
-          <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer">
+          <label className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
             <input
               type="checkbox"
               checked={catForm.isOperatingExpense}
@@ -843,12 +843,12 @@ export function ExpensesView({
         onClose={() => setAccessOpen(false)}
         maxWidthClass="max-w-lg"
       >
-        <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-lg overflow-hidden">
+        <div className="divide-y divide-[#E6E2D6] border border-[#E6E2D6] rounded-lg overflow-hidden">
           {categories.map((cat) => (
             <div key={cat.id} className="px-4 py-3 flex items-center justify-between gap-3 bg-white">
               <div>
-                <p className="text-sm font-medium text-[#111827]">{cat.name}</p>
-                <p className="text-[11px] text-[#6B7280]">
+                <p className="text-sm font-medium text-[#0F172A]">{cat.name}</p>
+                <p className="text-[11px] text-[#64748B]">
                   {cat.pnlGroup}{!cat.isOperatingExpense ? ' · Non-OpEx' : ''}
                 </p>
               </div>

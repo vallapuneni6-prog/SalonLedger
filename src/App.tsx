@@ -133,8 +133,8 @@ export default function App() {
 
   if (!authReady || booting) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
-        <p className="text-sm text-[#4B5563]">Loading SalonLedger…</p>
+      <div className="min-h-screen bg-[#F6F4EC] flex items-center justify-center">
+        <p className="text-sm text-[#475569]">Loading SalonLedger…</p>
       </div>
     );
   }

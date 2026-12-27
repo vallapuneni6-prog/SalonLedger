@@ -465,8 +465,8 @@ export function ManagerTaskModals({
                 placeholder="0"
                 className={cn(
                   inputClass,
-                  'font-mono tabular-nums bg-[#F8FAFC] cursor-default',
-                  hasSalePreview && computedUpi < 0 ? 'text-[#B45309] border-[#F59E0B]' : 'text-[#111827]'
+                  'font-mono tabular-nums bg-[#FBF9F2] cursor-default',
+                  hasSalePreview && computedUpi < 0 ? 'text-[#B45309] border-[#F59E0B]' : 'text-[#0F172A]'
                 )}
               />
             </Field>
@@ -513,21 +513,21 @@ export function ManagerTaskModals({
               type="date"
               value={attDate}
               onChange={(e) => setAttDate(e.target.value)}
-              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-mono min-h-[40px]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-mono min-h-[40px]"
             />
-            <span className="text-xs font-medium text-[#15803D] font-mono tabular-nums">
+            <span className="text-xs font-medium text-[#32545E] font-mono tabular-nums">
               {markedCount}/{branchStaff.length} marked
             </span>
           </div>
 
           {attLoading ? (
-            <p className="py-6 text-center text-xs text-[#6B7280]">Loading staff list…</p>
+            <p className="py-6 text-center text-xs text-[#64748B]">Loading staff list…</p>
           ) : branchStaff.length === 0 ? (
             <NoticeBanner tone="warn">
               No active staff in this branch. Add staff in Staff Directory first.
             </NoticeBanner>
           ) : (
-            <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-lg overflow-hidden max-h-[55vh] overflow-y-auto">
+            <div className="divide-y divide-[#E6E2D6] border border-[#E6E2D6] rounded-lg overflow-hidden max-h-[55vh] overflow-y-auto">
               {branchStaff.map((member) => {
                 const existing = attRecords.find((r) => r.staffId === member.id) ?? null;
                 const isBusy = attSavingId === member.id;
@@ -537,8 +537,8 @@ export function ManagerTaskModals({
                   <div key={member.id} className="p-3.5 bg-white space-y-2.5">
                     <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#111827] truncate">{member.fullName}</p>
-                        <p className="text-xs text-[#6B7280]">{member.roleTitle}</p>
+                        <p className="text-sm font-medium text-[#0F172A] truncate">{member.fullName}</p>
+                        <p className="text-xs text-[#64748B]">{member.roleTitle}</p>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {STATUSES.map((status) => {
@@ -553,11 +553,11 @@ export function ManagerTaskModals({
                                 'rounded-md border px-2.5 py-1.5 text-xs font-medium min-h-[38px] cursor-pointer transition-colors whitespace-nowrap',
                                 active
                                   ? status === 'Present'
-                                    ? 'bg-[#15803D] border-[#15803D] text-white'
+                                    ? 'bg-[#32545E] border-[#32545E] text-white'
                                     : status === 'Leave'
                                       ? 'bg-[#B91C1C] border-[#B91C1C] text-white'
-                                      : 'bg-[#374151] border-[#374151] text-white'
-                                  : 'bg-white border-[#D1D5DB] text-[#374151] hover:bg-[#F8FAFC]'
+                                      : 'bg-[#334155] border-[#334155] text-white'
+                                  : 'bg-white border-[#CBD5E1] text-[#334155] hover:bg-[#FBF9F2]'
                               )}
                             >
                               {status}
@@ -586,7 +586,7 @@ export function ManagerTaskModals({
                           onChange={(e) =>
                             setOtDrafts((d) => ({ ...d, [member.id]: e.target.value }))
                           }
-                          className="w-20 rounded-md border border-[#F59E0B] bg-[#FFFBEB] px-2.5 py-1 text-xs font-mono text-[#111827] min-h-[36px]"
+                          className="w-20 rounded-md border border-[#F59E0B] bg-[#FFFBEB] px-2.5 py-1 text-xs font-mono text-[#0F172A] min-h-[36px]"
                         />
                         <Button
                           size="sm"
@@ -597,7 +597,7 @@ export function ManagerTaskModals({
                           Save OT
                         </Button>
                         {otNum > 0 ? (
-                          <span className="text-[11px] font-mono text-[#15803D]">
+                          <span className="text-[11px] font-mono text-[#32545E]">
                             +{formatINR(roundMoney(otNum * FLAT_OT_RATE))}
                           </span>
                         ) : null}
@@ -716,7 +716,7 @@ export function ManagerTaskModals({
                       billAttachmentName: file ? file.name : f.billAttachmentName,
                     }));
                   }}
-                  className="w-full text-xs text-[#4B5563] file:mr-3 file:rounded-md file:border file:border-[#D1D5DB] file:bg-white file:px-3 file:py-2 file:text-xs file:font-medium"
+                  className="w-full text-xs text-[#475569] file:mr-3 file:rounded-md file:border file:border-[#CBD5E1] file:bg-white file:px-3 file:py-2 file:text-xs file:font-medium"
                 />
               </Field>
             </div>
@@ -878,11 +878,11 @@ export function ManagerTaskModals({
                 />
               </Field>
             </div>
-            <div className="rounded-lg border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3 flex items-center justify-between text-xs">
-              <span className="text-[#166534]">
+            <div className="rounded-lg border border-[#BFD0D5] bg-[#EAF0F2] px-4 py-3 flex items-center justify-between text-xs">
+              <span className="text-[#27434B]">
                 Incentive ({effectiveIncPct}% of {formatINR(Number(incForm.packageValue) || 0)})
               </span>
-              <span className="font-mono text-sm font-semibold text-[#15803D] tabular-nums">
+              <span className="font-mono text-sm font-semibold text-[#32545E] tabular-nums">
                 {formatINR(previewIncentiveAmount, true)}
               </span>
             </div>

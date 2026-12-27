@@ -201,7 +201,7 @@ export function TipsView({
       </NoticeBanner>
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="inline-flex rounded-lg bg-[#F1F5F9] p-1 w-fit overflow-x-auto max-w-full">
+        <div className="inline-flex rounded-lg bg-[#FAF5DE] p-1 w-fit overflow-x-auto max-w-full">
           {visibleTabs.map(([id, label]) => (
             <button
               key={id}
@@ -209,7 +209,7 @@ export function TipsView({
               onClick={() => setReportTab(id)}
               className={cn(
                 'rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap cursor-pointer',
-                reportTab === id ? 'bg-white text-[#111827] shadow-xs' : 'text-[#4B5563]'
+                reportTab === id ? 'bg-white text-[#0F172A] shadow-xs' : 'text-[#475569]'
               )}
             >
               {label}
@@ -222,7 +222,7 @@ export function TipsView({
             <select
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
-              className="rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-xs font-medium min-h-[40px]"
+              className="rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 text-xs font-medium min-h-[40px]"
             >
               <option value="ALL">All Branches</option>
               {branches.map((b) => (
@@ -245,16 +245,16 @@ export function TipsView({
 
       {error ? <NoticeBanner tone="error">{error}</NoticeBanner> : null}
 
-      <div className="flex items-center justify-between text-xs text-[#6B7280] px-1">
+      <div className="flex items-center justify-between text-xs text-[#64748B] px-1">
         <span>{tips.length} tip entries</span>
-        <span className="font-mono font-semibold text-[#111827] tabular-nums">
+        <span className="font-mono font-semibold text-[#0F172A] tabular-nums">
           Total Tips: {formatINR(totalAmount)}
         </span>
       </div>
 
       <Surface className="overflow-hidden">
         {loading ? (
-          <div className="p-8 text-center text-xs text-[#6B7280]">Loading tips…</div>
+          <div className="p-8 text-center text-xs text-[#64748B]">Loading tips…</div>
         ) : tips.length === 0 ? (
           <EmptyState
             title="No staff tips recorded"
@@ -264,26 +264,26 @@ export function TipsView({
           />
         ) : reportTab === 'entries' ? (
           <>
-            <div className="lg:hidden divide-y divide-[#E5E7EB]">
+            <div className="lg:hidden divide-y divide-[#E6E2D6]">
               {tips.map((t) => (
                 <div key={t.id} className="px-4 py-3.5 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#111827] truncate">
+                    <p className="text-sm font-medium text-[#0F172A] truncate">
                       {staffMap.get(t.staffId)?.fullName ?? 'Staff'}
                     </p>
-                    <p className="text-xs text-[#6B7280] mt-0.5">
+                    <p className="text-xs text-[#64748B] mt-0.5">
                       <span className="font-mono">{formatShortDate(t.tipDate)}</span>
                       {isOwner ? ` · ${branchMap.get(t.branchId)?.name ?? 'Branch'}` : ''}
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="font-mono text-sm font-semibold tabular-nums text-[#111827]">
+                    <span className="font-mono text-sm font-semibold tabular-nums text-[#0F172A]">
                       {formatINR(t.amount)}
                     </span>
                     <button
                       type="button"
                       onClick={() => openEdit(t)}
-                      className="p-2 rounded-lg border border-[#E5E7EB] text-[#4B5563] hover:bg-[#F3F4F6] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
+                      className="p-2 rounded-lg border border-[#E6E2D6] text-[#475569] hover:bg-[#FAF5DE] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
                       aria-label="Edit tip"
                     >
                       <Edit3 className="h-4 w-4" />
@@ -292,7 +292,7 @@ export function TipsView({
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(t)}
-                        className="p-2 rounded-lg border border-[#E5E7EB] text-[#6B7280] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
+                        className="p-2 rounded-lg border border-[#E6E2D6] text-[#64748B] hover:bg-[#FEF2F2] hover:text-[#B91C1C] cursor-pointer min-h-[38px] min-w-[38px] flex items-center justify-center"
                         aria-label="Delete tip"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -305,7 +305,7 @@ export function TipsView({
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#6B7280]">
+                  <tr className="border-b border-[#E6E2D6] bg-[#FBF9F2] text-xs font-medium text-[#64748B]">
                     <th className="px-4 py-3">Date</th>
                     {isOwner ? <th className="px-4 py-3">Branch</th> : null}
                     <th className="px-4 py-3">Staff</th>
@@ -313,28 +313,28 @@ export function TipsView({
                     <th className="px-4 py-3 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E7EB]">
+                <tbody className="divide-y divide-[#E6E2D6]">
                   {tips.map((t) => (
-                    <tr key={t.id} className="hover:bg-[#F8FAFC]">
-                      <td className="px-4 py-3 font-mono text-xs text-[#374151] whitespace-nowrap">
+                    <tr key={t.id} className="hover:bg-[#FBF9F2]">
+                      <td className="px-4 py-3 font-mono text-xs text-[#334155] whitespace-nowrap">
                         {formatShortDate(t.tipDate)}
                       </td>
                       {isOwner ? (
-                        <td className="px-4 py-3 text-xs text-[#374151] whitespace-nowrap">
+                        <td className="px-4 py-3 text-xs text-[#334155] whitespace-nowrap">
                           {branchMap.get(t.branchId)?.name ?? 'Branch'}
                         </td>
                       ) : null}
-                      <td className="px-4 py-3 font-medium text-[#111827] whitespace-nowrap">
+                      <td className="px-4 py-3 font-medium text-[#0F172A] whitespace-nowrap">
                         {staffMap.get(t.staffId)?.fullName ?? 'Staff'}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-[#111827] whitespace-nowrap">
+                      <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-[#0F172A] whitespace-nowrap">
                         {formatINR(t.amount)}
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => openEdit(t)}
-                          className="p-1.5 text-[#4B5563] hover:text-[#111827] cursor-pointer"
+                          className="p-1.5 text-[#475569] hover:text-[#0F172A] cursor-pointer"
                           aria-label="Edit tip"
                         >
                           <Edit3 className="h-4 w-4" />
@@ -343,7 +343,7 @@ export function TipsView({
                           <button
                             type="button"
                             onClick={() => setDeleteTarget(t)}
-                            className="p-1.5 text-[#6B7280] hover:text-[#B91C1C] cursor-pointer"
+                            className="p-1.5 text-[#64748B] hover:text-[#B91C1C] cursor-pointer"
                             aria-label="Delete tip"
                           >
                             <Trash2 className="h-4 w-4" />
@@ -360,20 +360,20 @@ export function TipsView({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#6B7280]">
+                <tr className="border-b border-[#E6E2D6] bg-[#FBF9F2] text-xs font-medium text-[#64748B]">
                   <th className="px-5 py-3">Staff Member</th>
                   {isOwner ? <th className="px-4 py-3">Branch</th> : null}
                   <th className="px-4 py-3 text-right">Entries</th>
                   <th className="px-5 py-3 text-right">Total Tips</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-[#E6E2D6]">
                 {staffTotals.map((r) => (
                   <tr key={r.name + r.branch}>
-                    <td className="px-5 py-3 font-medium text-[#111827]">{r.name}</td>
-                    {isOwner ? <td className="px-4 py-3 text-xs text-[#4B5563]">{r.branch}</td> : null}
+                    <td className="px-5 py-3 font-medium text-[#0F172A]">{r.name}</td>
+                    {isOwner ? <td className="px-4 py-3 text-xs text-[#475569]">{r.branch}</td> : null}
                     <td className="px-4 py-3 text-right font-mono tabular-nums">{r.count}</td>
-                    <td className="px-5 py-3 text-right font-mono font-semibold tabular-nums text-[#111827]">
+                    <td className="px-5 py-3 text-right font-mono font-semibold tabular-nums text-[#0F172A]">
                       {formatINR(r.total)}
                     </td>
                   </tr>
@@ -385,18 +385,18 @@ export function TipsView({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#6B7280]">
+                <tr className="border-b border-[#E6E2D6] bg-[#FBF9F2] text-xs font-medium text-[#64748B]">
                   <th className="px-5 py-3">Branch</th>
                   <th className="px-4 py-3 text-right">Entries</th>
                   <th className="px-5 py-3 text-right">Total Tips</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-[#E6E2D6]">
                 {branchTotals.map((r) => (
                   <tr key={r.name}>
-                    <td className="px-5 py-3 font-medium text-[#111827]">{r.name}</td>
+                    <td className="px-5 py-3 font-medium text-[#0F172A]">{r.name}</td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums">{r.count}</td>
-                    <td className="px-5 py-3 text-right font-mono font-semibold tabular-nums text-[#111827]">
+                    <td className="px-5 py-3 text-right font-mono font-semibold tabular-nums text-[#0F172A]">
                       {formatINR(r.total)}
                     </td>
                   </tr>
@@ -408,18 +408,18 @@ export function TipsView({
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC] text-xs font-medium text-[#6B7280]">
+                <tr className="border-b border-[#E6E2D6] bg-[#FBF9F2] text-xs font-medium text-[#64748B]">
                   <th className="px-5 py-3">Month</th>
                   <th className="px-4 py-3 text-right">Entries</th>
                   <th className="px-5 py-3 text-right">Total Tips</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-[#E6E2D6]">
                 {monthlyTotals.map((r) => (
                   <tr key={r.month}>
-                    <td className="px-5 py-3 font-mono font-medium text-[#111827]">{r.month}</td>
+                    <td className="px-5 py-3 font-mono font-medium text-[#0F172A]">{r.month}</td>
                     <td className="px-4 py-3 text-right font-mono tabular-nums">{r.count}</td>
-                    <td className="px-5 py-3 text-right font-mono font-semibold tabular-nums text-[#111827]">
+                    <td className="px-5 py-3 text-right font-mono font-semibold tabular-nums text-[#0F172A]">
                       {formatINR(r.total)}
                     </td>
                   </tr>

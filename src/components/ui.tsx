@@ -17,10 +17,10 @@ export function Button({
   const base =
     'inline-flex items-center justify-center gap-2 font-medium whitespace-nowrap shrink-0 rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer';
   const variants = {
-    primary: 'bg-[#15803D] text-white hover:bg-[#166534] focus-visible:outline-[#15803D]',
+    primary: 'bg-[#32545E] text-white hover:bg-[#27434B] focus-visible:outline-[#32545E]',
     secondary:
-      'bg-white text-[#111827] border border-[#D1D5DB] hover:bg-[#F8FAFC] focus-visible:outline-[#15803D]',
-    ghost: 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F1F5F9]',
+      'bg-white text-[#0F172A] border border-[#CBD5E1] hover:bg-[#FAF5DE]/60 focus-visible:outline-[#32545E]',
+    ghost: 'text-[#475569] hover:text-[#0F172A] hover:bg-[#FAF5DE]',
     danger: 'bg-[#B91C1C] text-white hover:bg-[#991B1B] focus-visible:outline-[#B91C1C]',
   };
   const sizes = {
@@ -41,21 +41,21 @@ interface FieldProps {
 export function Field({ label, htmlFor, hint, error, children }: FieldProps) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-xs font-medium text-[#374151]">
+      <label htmlFor={htmlFor} className="block text-xs font-medium text-[#334155]">
         {label}
       </label>
       {children}
       {error ? (
         <p className="text-xs text-[#B91C1C]">{error}</p>
       ) : hint ? (
-        <p className="text-xs text-[#6B7280]">{hint}</p>
+        <p className="text-xs text-[#64748B]">{hint}</p>
       ) : null}
     </div>
   );
 }
 
 export const inputClass =
-  'w-full rounded-lg border border-[#D1D5DB] bg-white px-3 py-2 text-base lg:text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:border-[#15803D] focus:ring-2 focus:ring-[#15803D]/15 focus:outline-none min-h-[44px] lg:min-h-[42px]';
+  'w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-base lg:text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:border-[#32545E] focus:ring-2 focus:ring-[#32545E]/20 focus:outline-none min-h-[44px] lg:min-h-[42px]';
 
 export function Surface({
   className,
@@ -65,7 +65,7 @@ export function Surface({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn('rounded-xl border border-[#E5E7EB] bg-white', className)}>
+    <div className={cn('rounded-2xl border border-[#E6E2D6] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.03)]', className)}>
       {children}
     </div>
   );
@@ -107,22 +107,22 @@ export function Modal({
     >
       <div
         className={cn(
-          'w-full rounded-t-2xl sm:rounded-xl bg-white border border-[#E5E7EB] max-h-[90vh] overflow-y-auto',
+          'w-full rounded-t-2xl sm:rounded-2xl bg-white border border-[#E6E2D6] max-h-[90vh] overflow-y-auto shadow-lg',
           maxWidthClass
         )}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-[#E6E2D6] bg-[#FBF9F2] px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-[#111827]">{title}</h2>
+            <h2 className="text-base font-semibold text-[#0F172A]">{title}</h2>
             {description ? (
-              <p className="mt-0.5 text-xs text-[#6B7280]">{description}</p>
+              <p className="mt-0.5 text-xs text-[#64748B]">{description}</p>
             ) : null}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111827] cursor-pointer"
+            className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#FAF5DE] hover:text-[#0F172A] cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
@@ -174,13 +174,13 @@ export function NoticeBanner({
   children: React.ReactNode;
 }) {
   const styles = {
-    info: 'bg-[#F8FAFC] border-[#E5E7EB] text-[#374151]',
-    success: 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]',
+    info: 'bg-[#FAF5DE]/70 border-[#EDE3B4] text-[#334155]',
+    success: 'bg-[#EAF0F2] border-[#BFD0D5] text-[#27434B]',
     warn: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',
     error: 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]',
   };
   return (
-    <div className={cn('rounded-lg border px-4 py-3 text-sm', styles[tone])}>
+    <div className={cn('rounded-xl border px-4 py-3 text-sm', styles[tone])}>
       {children}
     </div>
   );
@@ -199,8 +199,8 @@ export function EmptyState({
 }) {
   return (
     <div className="px-6 py-12 text-center">
-      <p className="text-sm font-medium text-[#111827]">{title}</p>
-      <p className="mt-1 text-xs text-[#6B7280] max-w-md mx-auto">{description}</p>
+      <p className="text-sm font-medium text-[#0F172A]">{title}</p>
+      <p className="mt-1 text-xs text-[#64748B] max-w-md mx-auto">{description}</p>
       {actionLabel && onAction ? (
         <div className="mt-4">
           <Button size="sm" onClick={onAction}>

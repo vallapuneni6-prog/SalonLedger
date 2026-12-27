@@ -5,17 +5,21 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-canvas: #F8FAFC;
+  --color-canvas: #F6F4EC;
   --color-surface: #FFFFFF;
-  --color-ink: #111827;
-  --color-ink-muted: #4B5563;
-  --color-ink-subtle: #6B7280;
-  --color-line: #E5E7EB;
-  --color-line-strong: #D1D5DB;
-  --color-accent: #15803D;
-  --color-accent-hover: #166534;
-  --color-accent-soft: #F0FDF4;
-  --color-accent-border: #BBF7D0;
+  --color-surface-warm: #FBF9F2;
+  --color-cream: #FAF5DE;
+  --color-cream-border: #EDE3B4;
+  --color-ink: #0F172A;
+  --color-ink-muted: #475569;
+  --color-ink-subtle: #64748B;
+  --color-line: #E6E2D6;
+  --color-line-strong: #CBD5E1;
+  --color-accent: #32545E;
+  --color-accent-hover: #27434B;
+  --color-accent-soft: #EAF0F2;
+  --color-accent-border: #BFD0D5;
+  --color-gold: #E5C97B;
   --color-warn: #B45309;
   --color-danger: #B91C1C;
 }
