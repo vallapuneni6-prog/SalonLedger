@@ -13,7 +13,14 @@ import {
   writeBatch,
   type Timestamp,
 } from 'firebase/firestore';
-import { auth, db } from '../firebase.ts';
+import {
+  auth,
+  db,
+  isSyntheticManagerEmail,
+  isValidManagerUsername,
+  managerUsernameToAuthEmail,
+  normalizeManagerUsername,
+} from '../firebase.ts';
 import type {
   AttendanceRecord,
   AttendanceStatus,
@@ -244,6 +251,15 @@ function generateUniqueUsernameFromEmail(email: string): string {
   return email.split('@')[0]?.replace(/[^a-zA-Z0-9._-]/g, '').toLowerCase().slice(0, 64) || 'manager';
 }
 
+function getManagerAccessKey(user: { username?: string; email: string }): string {
+  const email = user.email.trim().toLowerCase();
+  if (isValidEmail(email)) return email;
+  if (user.username && isValidManagerUsername(user.username)) {
+    return managerUsernameToAuthEmail(user.username);
+  }
+  return '';
+}
+
 async function ensureOwnerWorkspaceInitialized(uid: string, email: string, displayName: string): Promise<void> {
   if (initDoneForUid === uid) return;
 
@@ -415,14 +431,20 @@ export async function resolveAuthenticatedSession(expectedPortal?: 'owner' | 'ma
   }
 
   if (!accessData) {
+    const label = isSyntheticManagerEmail(normalizedEmail)
+      ? normalizedEmail.split('@')[0]
+      : normalizedEmail;
     throw new ApiError(
-      `No active Manager account found for ${normalizedEmail}. Ask the Salon Owner to add your login under Branches & Managers.`,
+      `No active Manager account found for "${label}". Ask the Salon Owner to add your login under Branches & Managers.`,
       403
     );
   }
   if (accessData['isActive'] !== true) {
+    const label = isSyntheticManagerEmail(normalizedEmail)
+      ? normalizedEmail.split('@')[0]
+      : normalizedEmail;
     throw new ApiError(
-      `Manager access for ${normalizedEmail} is currently inactive. Contact the Salon Owner.`,
+      `Manager access for "${label}" is currently inactive. Contact the Salon Owner.`,
       403
     );
   }
@@ -714,7 +736,8 @@ async function syncManagerStaffInFirestore(
   const normalizedSalary = roundMoney(manager.salary ?? 0);
   const normalizedPhone = clampStr(manager.mobile ?? '', 32);
   const normalizedName = clampStr(manager.fullName, 120);
-  const normalizedEmail = clampStr(manager.email, 160).toLowerCase();
+  const rawEmail = clampStr(manager.email, 160).toLowerCase();
+  const normalizedEmail = isSyntheticManagerEmail(rawEmail) ? '' : rawEmail;
 
   if (existing) {
     const needsUpdate =
@@ -1104,15 +1127,43 @@ export async function handleFirestoreApiRequest<T>(
     if (user.role !== 'OWNER') throw new ApiError('Owner access required.', 403);
     const fullName = clampStr(body['fullName'], 120);
     if (fullName.length < 2) throw new ApiError('Full name is required.', 400);
-    const email = clampStr(body['email'], 160).toLowerCase();
-    if (!isValidEmail(email)) {
-      throw new ApiError('Please enter a valid login email address for this manager.', 400);
+    const rawUsername = typeof body['username'] === 'string' ? normalizeManagerUsername(body['username']) : '';
+    const rawEmail = clampStr(body['email'], 160).toLowerCase();
+    const rawContactEmail = clampStr(body['contactEmail'], 160).toLowerCase();
+
+    let username = '';
+    let email = '';
+    let staffContactEmail = '';
+
+    if (rawUsername) {
+      if (!isValidManagerUsername(rawUsername)) {
+        throw new ApiError('Username must be 3–32 characters using lowercase letters, numbers, dots, underscores, or hyphens.', 400);
+      }
+      if (snap.users.some((u) => (u.username ?? '').toLowerCase() === rawUsername)) {
+        throw new ApiError('A manager with this username already exists.', 409);
+      }
+      username = rawUsername;
+      email = managerUsernameToAuthEmail(rawUsername);
+      if (rawContactEmail) {
+        if (!isValidEmail(rawContactEmail)) {
+          throw new ApiError('Please enter a valid optional email address, or leave it blank.', 400);
+        }
+        staffContactEmail = rawContactEmail;
+      }
+    } else {
+      if (!isValidEmail(rawEmail)) {
+        throw new ApiError('Please enter a valid username (or email address) for this manager.', 400);
+      }
+      email = rawEmail;
+      username = generateUniqueUsernameFromEmail(email);
+      staffContactEmail = isSyntheticManagerEmail(email) ? '' : email;
     }
+
     if (email === OWNER_EMAIL) {
       throw new ApiError('This email belongs to the Owner account.', 409);
     }
     if (snap.users.some((u) => u.email.toLowerCase() === email)) {
-      throw new ApiError('A manager with this login email already exists.', 409);
+      throw new ApiError('A manager with this login already exists.', 409);
     }
     const mobile = clampStr(body['mobile'], 32);
     const salary = roundMoney(Math.max(0, Number(body['salary'] ?? 0)));
@@ -1125,7 +1176,6 @@ export async function handleFirestoreApiRequest<T>(
     }
 
     const userId = newId();
-    const username = generateUniqueUsernameFromEmail(email);
     const target = calcManagerTarget(snap, validBranches);
     const nowIso = new Date().toISOString();
 
@@ -1173,7 +1223,7 @@ export async function handleFirestoreApiRequest<T>(
     await syncManagerStaffInFirestore(snap, {
       id: userId,
       fullName,
-      email,
+      email: staffContactEmail,
       mobile,
       salary,
       role: 'MANAGER',
@@ -1189,7 +1239,7 @@ export async function handleFirestoreApiRequest<T>(
       branchId: validBranches[0] ?? null,
       actorUserId: user.id,
       actorName: user.fullName,
-      summary: `Created manager ${fullName} (${email})`,
+      summary: `Created manager ${fullName} (${username})`,
     });
     invalidateSnapshotCache();
 
@@ -1222,7 +1272,14 @@ export async function handleFirestoreApiRequest<T>(
     }
 
     const oldEmail = target.email.trim().toLowerCase();
-    const nextEmail = body['email'] !== undefined ? clampStr(body['email'], 160).toLowerCase() : oldEmail;
+    const isSynthetic = isSyntheticManagerEmail(oldEmail);
+    const requestedOptionalEmail = body['email'] !== undefined ? clampStr(body['email'], 160).toLowerCase() : '';
+    if (requestedOptionalEmail && !isValidEmail(requestedOptionalEmail)) {
+      throw new ApiError('Please enter a valid optional email address, or leave it blank.', 400);
+    }
+
+    // Keep Firebase Auth alias fixed for username-based managers so their login never breaks
+    const nextEmail = isSynthetic ? oldEmail : (requestedOptionalEmail || oldEmail);
     if (!isValidEmail(nextEmail)) {
       throw new ApiError('Please enter a valid login email address.', 400);
     }
@@ -1245,7 +1302,10 @@ export async function handleFirestoreApiRequest<T>(
         : target.branchIds;
     const nextTarget = calcManagerTarget(snap, nextBranchIds);
     const nextActive = body['isActive'] !== undefined ? Boolean(body['isActive']) : target.isActive;
-    const nextUsername = generateUniqueUsernameFromEmail(nextEmail);
+    const nextUsername = isSynthetic
+      ? (target.username || generateUniqueUsernameFromEmail(oldEmail))
+      : generateUniqueUsernameFromEmail(nextEmail);
+    const staffEmailForSync = isSynthetic ? requestedOptionalEmail : nextEmail;
 
     try {
       const batch = writeBatch(db);
@@ -1260,9 +1320,10 @@ export async function handleFirestoreApiRequest<T>(
         isActive: nextActive,
         updatedAt: serverTimestamp(),
       });
-      if (nextEmail !== oldEmail) {
-        if (isValidEmail(oldEmail)) {
-          batch.delete(doc(db, 'managerAccess', oldEmail));
+      const oldAccessKey = getManagerAccessKey(target);
+      if (nextEmail !== oldAccessKey) {
+        if (oldAccessKey) {
+          batch.delete(doc(db, 'managerAccess', oldAccessKey));
         }
         batch.set(doc(db, 'managerAccess', nextEmail), {
           email: nextEmail,
@@ -1274,7 +1335,7 @@ export async function handleFirestoreApiRequest<T>(
           updatedAt: serverTimestamp(),
         });
       } else {
-        batch.update(doc(db, 'managerAccess', oldEmail), {
+        batch.update(doc(db, 'managerAccess', oldAccessKey), {
           branchIds: nextBranchIds,
           isActive: nextActive,
           updatedAt: serverTimestamp(),
@@ -1310,7 +1371,7 @@ export async function handleFirestoreApiRequest<T>(
     await syncManagerStaffInFirestore(snap, {
       id: target.id,
       fullName: nextFullName,
-      email: nextEmail,
+      email: staffEmailForSync,
       mobile: nextMobile,
       salary: nextSalary,
       role: 'MANAGER',
@@ -1326,7 +1387,7 @@ export async function handleFirestoreApiRequest<T>(
       branchId: nextBranchIds[0] ?? null,
       actorUserId: user.id,
       actorName: user.fullName,
-      summary: `Updated manager ${nextFullName} (${nextEmail})`,
+      summary: `Updated manager ${nextFullName} (${nextUsername})`,
     });
     invalidateSnapshotCache();
     return {
@@ -1391,9 +1452,9 @@ export async function handleFirestoreApiRequest<T>(
     try {
       const batch = writeBatch(db);
       batch.delete(doc(db, 'users', target.id));
-      const normalizedEmail = target.email.trim().toLowerCase();
-      if (isValidEmail(normalizedEmail)) {
-        batch.delete(doc(db, 'managerAccess', normalizedEmail));
+      const accessKey = getManagerAccessKey(target);
+      if (accessKey) {
+        batch.delete(doc(db, 'managerAccess', accessKey));
       }
       await batch.commit();
     } catch (err) {
@@ -1557,9 +1618,9 @@ export async function handleFirestoreApiRequest<T>(
             target: recomputedTarget,
             updatedAt: serverTimestamp(),
           });
-          const mgrEmail = u.email.trim().toLowerCase();
-          if (isValidEmail(mgrEmail)) {
-            batch.update(doc(db, 'managerAccess', mgrEmail), {
+          const accessKey = getManagerAccessKey(u);
+          if (accessKey) {
+            batch.update(doc(db, 'managerAccess', accessKey), {
               branchIds: nextBranchIds,
               isActive: u.isActive,
               updatedAt: serverTimestamp(),
@@ -1614,8 +1675,9 @@ export async function handleFirestoreApiRequest<T>(
             target: u.role === 'MANAGER' ? calcManagerTarget(snap, remaining) : 0,
             updatedAt: serverTimestamp(),
           });
-          if (u.role === 'MANAGER' && isValidEmail(u.email.trim().toLowerCase())) {
-            batch.update(doc(db, 'managerAccess', u.email.trim().toLowerCase()), {
+          const accessKey = u.role === 'MANAGER' ? getManagerAccessKey(u) : '';
+          if (accessKey) {
+            batch.update(doc(db, 'managerAccess', accessKey), {
               branchIds: remaining,
               isActive: remaining.length > 0 ? u.isActive : false,
               updatedAt: serverTimestamp(),

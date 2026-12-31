@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
-  createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   signOut,
 } from 'firebase/auth';
 import { Eye, EyeOff, Lock, LogOut, User as UserIcon } from 'lucide-react';
 import {
   auth,
+  authEmailToManagerUsername,
   formatFirebaseAuthError,
+  isValidManagerUsername,
+  resolveManagerLoginIdentifier,
   sendAccountPasswordReset,
 } from '../firebase.ts';
 import { NoticeBanner } from './ui.tsx';
@@ -37,10 +39,9 @@ export function AuthScreen({
   signedInEmail,
 }: AuthScreenProps) {
   const [portal, setPortal] = useState<LoginPortal>(readInitialPortal);
-  const [mode, setMode] = useState<'login' | 'setup' | 'reset'>('login');
-  const [email, setEmail] = useState('');
+  const [mode, setMode] = useState<'login' | 'reset'>('login');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -63,8 +64,8 @@ export function AuthScreen({
     setMode('login');
     setError(null);
     setNotice(null);
+    setIdentifier('');
     setPassword('');
-    setConfirmPassword('');
     if (typeof window !== 'undefined') {
       window.history.replaceState(null, '', `#${nextPortal}`);
     }
@@ -75,18 +76,19 @@ export function AuthScreen({
     setError(null);
     setNotice(null);
 
-    const normalizedEmail = email.trim().toLowerCase();
-    if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setError('Please enter a valid email address.');
-      return;
-    }
+    const rawId = identifier.trim().toLowerCase();
+    const isOwnerPortal = portal === 'owner';
 
     if (mode === 'reset') {
+      if (!rawId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawId)) {
+        setError('Please enter a valid registered email address.');
+        return;
+      }
       setLoading(true);
       try {
-        await sendAccountPasswordReset(normalizedEmail);
+        await sendAccountPasswordReset(rawId);
         setNotice(
-          `Password reset link sent to ${normalizedEmail}. Check your inbox (and spam folder) to set a new password.`
+          `Password reset link sent to ${rawId}. Check your inbox (and spam folder) to set a new password.`
         );
         setMode('login');
       } catch (err) {
@@ -97,39 +99,41 @@ export function AuthScreen({
       return;
     }
 
+    if (isOwnerPortal) {
+      if (!rawId || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawId)) {
+        setError('Please enter a valid Owner email address.');
+        return;
+      }
+    } else {
+      const cleanId = rawId.replace(/^@+/, '');
+      if (!cleanId) {
+        setError('Please enter your username.');
+        return;
+      }
+      if (!cleanId.includes('@') && !isValidManagerUsername(cleanId)) {
+        setError('Username must be 3–32 characters using letters, numbers, dots, underscores, or hyphens.');
+        return;
+      }
+    }
+
     if (!password) {
       setError('Please enter your password.');
       return;
     }
 
-    if (mode === 'setup' && portal === 'owner') {
-      if (password.length < 6) {
-        setError('Password must be at least 6 characters long.');
-        return;
-      }
-      if (password !== confirmPassword) {
-        setError('Passwords do not match.');
-        return;
-      }
-      setLoading(true);
-      onBeforeSignIn('owner');
-      try {
-        await createUserWithEmailAndPassword(auth, normalizedEmail, password);
-      } catch (err) {
-        setError(formatFirebaseAuthError(err, 'Unable to create Owner login.'));
-      } finally {
-        setLoading(false);
-      }
-      return;
-    }
-
+    const authEmail = isOwnerPortal ? rawId : resolveManagerLoginIdentifier(rawId);
     setLoading(true);
     onBeforeSignIn(portal);
     try {
-      await signInWithEmailAndPassword(auth, normalizedEmail, password);
+      await signInWithEmailAndPassword(auth, authEmail, password);
     } catch (err) {
       setError(
-        formatFirebaseAuthError(err, 'Unable to sign in. Please check your email and password.')
+        formatFirebaseAuthError(
+          err,
+          isOwnerPortal
+            ? 'Unable to sign in. Please check your email and password.'
+            : 'Unable to sign in. Please check your username and password.'
+        )
       );
     } finally {
       setLoading(false);
@@ -144,6 +148,7 @@ export function AuthScreen({
 
   const displayError = error || externalError;
   const isOwnerPortal = portal === 'owner';
+  const signedInDisplay = signedInEmail ? authEmailToManagerUsername(signedInEmail) : null;
 
   const iconInputClass =
     'w-full h-11 rounded-xl border border-[#CBD5E1] bg-white pl-10 pr-3.5 text-sm text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-2 focus:ring-[#32545E]/25 focus:border-[#32545E] transition';
@@ -187,7 +192,9 @@ export function AuthScreen({
             SalonLedger
           </h1>
           <p className="mt-1.5 text-sm text-[#475569]">
-            Select your role and sign in with your email and password.
+            {isOwnerPortal
+              ? 'Select your role and sign in with your email and password.'
+              : 'Select your role and sign in with your username and password.'}
           </p>
         </div>
 
@@ -229,12 +236,10 @@ export function AuthScreen({
             </div>
             <p className="text-xs text-[#64748B] leading-relaxed">
               {mode === 'reset'
-                ? 'Enter your registered email address to receive a password reset link.'
-                : mode === 'setup'
-                  ? 'First-time setup: create a password for your Salon Owner email.'
-                  : isOwnerPortal
-                    ? 'Enter your Salon Owner email and password to manage all branches.'
-                    : 'Enter the Email and Password shared by your Salon Owner.'}
+                ? 'Enter your registered Owner email address to receive a password setup / reset link.'
+                : isOwnerPortal
+                  ? 'Enter your Salon Owner email and password to manage all branches.'
+                  : 'Enter the Username and Password shared by your Salon Owner.'}
             </p>
           </div>
 
@@ -243,8 +248,8 @@ export function AuthScreen({
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <label htmlFor="auth-email" className="block text-sm font-medium text-[#1E293B]">
-                Email
+              <label htmlFor="auth-identifier" className="block text-sm font-medium text-[#1E293B]">
+                {mode === 'reset' || isOwnerPortal ? 'Email' : 'Username'}
               </label>
               <div className="relative">
                 <UserIcon
@@ -252,13 +257,20 @@ export function AuthScreen({
                   aria-hidden="true"
                 />
                 <input
-                  id="auth-email"
-                  type="email"
+                  id="auth-identifier"
+                  type={mode === 'reset' || isOwnerPortal ? 'email' : 'text'}
                   required
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={isOwnerPortal ? 'e.g. owner@salon.com' : 'e.g. manager@salon.com'}
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  autoComplete={mode === 'reset' || isOwnerPortal ? 'email' : 'username'}
+                  value={identifier}
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  placeholder={
+                    mode === 'reset' || isOwnerPortal
+                      ? 'e.g. owner@salon.com'
+                      : 'e.g. madinaguda'
+                  }
                   className={iconInputClass}
                 />
               </div>
@@ -278,10 +290,10 @@ export function AuthScreen({
                     id="auth-password"
                     type={showPassword ? 'text' : 'password'}
                     required
-                    autoComplete={mode === 'setup' ? 'new-password' : 'current-password'}
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder={mode === 'setup' ? 'Minimum 6 characters' : 'Enter password'}
+                    placeholder="Enter password"
                     className={`${iconInputClass} pr-10`}
                   />
                   <button
@@ -296,33 +308,6 @@ export function AuthScreen({
               </div>
             ) : null}
 
-            {mode === 'setup' && isOwnerPortal ? (
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="auth-confirm-password"
-                  className="block text-sm font-medium text-[#1E293B]"
-                >
-                  Confirm Password
-                </label>
-                <div className="relative">
-                  <Lock
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#94A3B8]"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="auth-confirm-password"
-                    type={showPassword ? 'text' : 'password'}
-                    required
-                    autoComplete="new-password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Re-enter password"
-                    className={iconInputClass}
-                  />
-                </div>
-              </div>
-            ) : null}
-
             <button
               type="submit"
               disabled={loading}
@@ -331,22 +316,18 @@ export function AuthScreen({
               {loading
                 ? mode === 'reset'
                   ? 'Sending link…'
-                  : mode === 'setup'
-                    ? 'Creating Owner login…'
-                    : 'Signing in…'
+                  : 'Signing in…'
                 : mode === 'reset'
                   ? 'Send Reset Link'
-                  : mode === 'setup'
-                    ? 'Create Owner Account'
-                    : isOwnerPortal
-                      ? 'Sign In as Owner'
-                      : 'Sign In as Manager'}
+                  : isOwnerPortal
+                    ? 'Sign In as Owner'
+                    : 'Sign In as Manager'}
             </button>
           </form>
 
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
             {mode === 'login' ? (
-              <>
+              isOwnerPortal ? (
                 <button
                   type="button"
                   onClick={() => {
@@ -358,20 +339,11 @@ export function AuthScreen({
                 >
                   Forgot password?
                 </button>
-                {isOwnerPortal ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setError(null);
-                      setNotice(null);
-                      setMode('setup');
-                    }}
-                    className="font-medium text-[#32545E] hover:text-[#27434B] cursor-pointer"
-                  >
-                    First-time Owner setup
-                  </button>
-                ) : null}
-              </>
+              ) : (
+                <p className="text-[#64748B]">
+                  Forgot password? Contact your Salon Owner for help.
+                </p>
+              )
             ) : (
               <button
                 type="button"
@@ -387,14 +359,14 @@ export function AuthScreen({
             )}
           </div>
 
-          {signedInEmail ? (
+          {signedInDisplay ? (
             <button
               type="button"
               onClick={handleSignOutCurrent}
               className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E6E2D6] px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#FBF9F2] cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Sign out from {signedInEmail}
+              Sign out from {signedInDisplay}
             </button>
           ) : null}
         </div>

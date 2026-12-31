@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Plus, Trash2 } from 'lucide-react';
 import type {
   AttendanceRecord,
   AttendanceStatus,
@@ -16,6 +17,62 @@ export type QuickTaskModalId = 'daily-sale' | 'attendance' | 'expenses' | 'tips'
 
 const STATUSES: AttendanceStatus[] = ['Present', 'WeekOFF', 'Leave'];
 const FLAT_OT_RATE = 50;
+const MISC_CATEGORY_ID = '22222222-2222-4222-8222-222222222211';
+
+interface ExpenseRow {
+  id: string;
+  description: string;
+  amount: string;
+  paymentMode: PaymentMode;
+  billAttachmentName: string;
+}
+
+interface TipRow {
+  id: string;
+  staffId: string;
+  amount: string;
+}
+
+interface IncentiveRow {
+  id: string;
+  staffId: string;
+  packageValue: string;
+  externalRefId: string;
+}
+
+function makeRowId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `row-${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function createExpenseRow(): ExpenseRow {
+  return {
+    id: makeRowId(),
+    description: '',
+    amount: '',
+    paymentMode: 'Cash',
+    billAttachmentName: '',
+  };
+}
+
+function createTipRow(defaultStaffId: string): TipRow {
+  return {
+    id: makeRowId(),
+    staffId: defaultStaffId,
+    amount: '',
+  };
+}
+
+function createIncentiveRow(defaultStaffId: string): IncentiveRow {
+  return {
+    id: makeRowId(),
+    staffId: defaultStaffId,
+    packageValue: '',
+    externalRefId: '',
+  };
+}
 
 function roundMoney(val: number): number {
   return Math.round((val + Number.EPSILON) * 100) / 100;
@@ -50,6 +107,14 @@ export function ManagerTaskModals({
     () => expenseCategories.filter((c) => c.allowedRole === 'MANAGER'),
     [expenseCategories]
   );
+  const defaultManagerCategoryId = useMemo(() => {
+    const misc = managerCategories.find(
+      (c) =>
+        c.id === MISC_CATEGORY_ID ||
+        c.name.trim().toLowerCase() === 'miscellaneous'
+    );
+    return misc?.id ?? managerCategories[0]?.id ?? '';
+  }, [managerCategories]);
 
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -63,30 +128,17 @@ export function ManagerTaskModals({
     remarks: '',
   });
 
-  // Expense form state
-  const [expForm, setExpForm] = useState({
-    expenseDate: defaultDate,
-    categoryId: managerCategories[0]?.id ?? '',
-    paymentMode: 'Cash' as PaymentMode,
-    description: '',
-    amount: '',
-    billAttachmentName: '',
-  });
+  // Multi-Expense form state
+  const [expenseDate, setExpenseDate] = useState(defaultDate);
+  const [expenseRows, setExpenseRows] = useState<ExpenseRow[]>(() => [createExpenseRow()]);
 
-  // Tip form state
-  const [tipForm, setTipForm] = useState({
-    tipDate: defaultDate,
-    staffId: branchStaff[0]?.id ?? '',
-    amount: '',
-  });
+  // Multi-Tip form state
+  const [tipDate, setTipDate] = useState(defaultDate);
+  const [tipRows, setTipRows] = useState<TipRow[]>(() => [createTipRow(branchStaff[0]?.id ?? '')]);
 
-  // Package Incentive form state
-  const [incForm, setIncForm] = useState({
-    saleDate: defaultDate,
-    staffId: branchStaff[0]?.id ?? '',
-    packageValue: '',
-    externalRefId: '',
-  });
+  // Multi-Package Incentive form state
+  const [incDate, setIncDate] = useState(defaultDate);
+  const [incRows, setIncRows] = useState<IncentiveRow[]>(() => [createIncentiveRow(branchStaff[0]?.id ?? '')]);
 
   // Attendance state
   const [attDate, setAttDate] = useState(defaultDate);
@@ -101,31 +153,18 @@ export function ManagerTaskModals({
     if (openTask === 'daily-sale') {
       setSaleForm({ saleDate: defaultDate, totalSale: '', cashReceived: '', cardPayment: '', remarks: '' });
     } else if (openTask === 'expenses') {
-      setExpForm({
-        expenseDate: defaultDate,
-        categoryId: managerCategories[0]?.id ?? '',
-        paymentMode: 'Cash',
-        description: '',
-        amount: '',
-        billAttachmentName: '',
-      });
+      setExpenseDate(defaultDate);
+      setExpenseRows([createExpenseRow()]);
     } else if (openTask === 'tips') {
-      setTipForm({
-        tipDate: defaultDate,
-        staffId: branchStaff[0]?.id ?? '',
-        amount: '',
-      });
+      setTipDate(defaultDate);
+      setTipRows([createTipRow(branchStaff[0]?.id ?? '')]);
     } else if (openTask === 'incentives') {
-      setIncForm({
-        saleDate: defaultDate,
-        staffId: branchStaff[0]?.id ?? '',
-        packageValue: '',
-        externalRefId: '',
-      });
+      setIncDate(defaultDate);
+      setIncRows([createIncentiveRow(branchStaff[0]?.id ?? '')]);
     } else if (openTask === 'attendance') {
       setAttDate(defaultDate);
     }
-  }, [openTask, defaultDate, managerCategories, branchStaff]);
+  }, [openTask, defaultDate, branchStaff]);
 
   const loadAttendance = useCallback(async () => {
     if (!branchId || !attDate) return;
@@ -267,104 +306,216 @@ export function ManagerTaskModals({
     }
   };
 
-  const submitExpense = async (e: React.FormEvent) => {
+  const submitExpenses = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
-    if (!expForm.categoryId) {
-      setFormError('Please select an expense category.');
+    if (!defaultManagerCategoryId) {
+      setFormError('No daily expense category is assigned to Managers yet. Ask the Owner to enable one in Expenses.');
       return;
     }
-    const amt = Number(expForm.amount);
-    if (!Number.isFinite(amt) || amt <= 0) {
-      setFormError('Please enter a valid expense amount.');
+    if (expenseRows.length === 0) {
+      setFormError('Please add at least one expense.');
       return;
     }
-    setSaving(true);
-    try {
-      await apiRequest('/api/expenses', {
-        method: 'POST',
-        body: JSON.stringify({
-          branchId,
-          expenseDate: expForm.expenseDate,
-          categoryId: expForm.categoryId,
-          paymentMode: expForm.paymentMode,
-          description: expForm.description.trim(),
-          amount: amt,
-          billAttachmentName: expForm.billAttachmentName.trim() || null,
-        }),
-      });
-      await onSaved(`Expense recorded for ${formatShortDate(expForm.expenseDate)} and sent to Owner Dashboard.`, true);
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Could not save expense.');
-    } finally {
-      setSaving(false);
-    }
-  };
 
-  const submitTip = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormError(null);
-    if (!tipForm.staffId) {
-      setFormError('Please select a staff member.');
-      return;
+    const prepared: Array<{ row: ExpenseRow; description: string; amount: number }> = [];
+    for (let i = 0; i < expenseRows.length; i += 1) {
+      const row = expenseRows[i];
+      const description = row.description.trim();
+      const amount = Number(row.amount);
+      if (!description) {
+        setFormError(`Expense #${i + 1}: Please enter a description.`);
+        return;
+      }
+      if (!Number.isFinite(amount) || amount <= 0) {
+        setFormError(`Expense #${i + 1}: Please enter a valid amount greater than 0.`);
+        return;
+      }
+      prepared.push({ row, description, amount: roundMoney(amount) });
     }
-    const amt = Number(tipForm.amount);
-    if (!Number.isFinite(amt) || amt <= 0) {
-      setFormError('Please enter a valid tip amount.');
-      return;
-    }
-    setSaving(true);
-    try {
-      await apiRequest('/api/tips', {
-        method: 'POST',
-        body: JSON.stringify({
-          branchId,
-          staffId: tipForm.staffId,
-          tipDate: tipForm.tipDate,
-          amount: amt,
-        }),
-      });
-      await onSaved(`Tip recorded for ${formatShortDate(tipForm.tipDate)} and sent to Owner Dashboard.`, true);
-    } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Unable to save tip.');
-    } finally {
-      setSaving(false);
-    }
-  };
 
-  const submitIncentive = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setFormError(null);
-    if (!incForm.staffId) {
-      setFormError('Please select a staff member.');
-      return;
-    }
-    const val = Number(incForm.packageValue);
-    if (!Number.isFinite(val) || val <= 0) {
-      setFormError('Please enter a valid package value.');
-      return;
-    }
     setSaving(true);
+    const savedIds = new Set<string>();
+    let savedTotal = 0;
     try {
-      await apiRequest('/api/package-incentives', {
-        method: 'POST',
-        body: JSON.stringify({
-          branchId,
-          staffId: incForm.staffId,
-          saleDate: incForm.saleDate,
-          customerName: '',
-          packageName: '',
-          externalRefId: incForm.externalRefId.trim() || null,
-          packageValue: val,
-          syncSource: incForm.externalRefId.trim() ? 'package_system' : 'manual',
-        }),
-      });
+      for (const item of prepared) {
+        await apiRequest('/api/expenses', {
+          method: 'POST',
+          body: JSON.stringify({
+            branchId,
+            expenseDate,
+            categoryId: defaultManagerCategoryId,
+            paymentMode: item.row.paymentMode,
+            description: item.description,
+            amount: item.amount,
+            billAttachmentName: item.row.billAttachmentName.trim() || null,
+          }),
+        });
+        savedIds.add(item.row.id);
+        savedTotal = roundMoney(savedTotal + item.amount);
+      }
+      const count = prepared.length;
       await onSaved(
-        `Package incentive logged for ${formatShortDate(incForm.saleDate)} and sent to Owner Dashboard.`,
+        `${count} ${count === 1 ? 'expense' : 'expenses'} (${formatINR(savedTotal)}) recorded for ${formatShortDate(expenseDate)} and sent to Owner Dashboard.`,
         true
       );
     } catch (err) {
-      setFormError(err instanceof Error ? err.message : 'Unable to save incentive.');
+      const msg = err instanceof Error ? err.message : 'Could not save expenses.';
+      if (savedIds.size > 0) {
+        setExpenseRows((prev) => prev.filter((r) => !savedIds.has(r.id)));
+        setFormError(`Saved ${savedIds.size} expense${savedIds.size === 1 ? '' : 's'}, then stopped: ${msg}`);
+        await onSaved(
+          `Saved ${savedIds.size} ${savedIds.size === 1 ? 'expense' : 'expenses'} (${formatINR(savedTotal)}). Please retry the remaining entries.`,
+          false
+        );
+      } else {
+        setFormError(msg);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitTips = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    if (tipRows.length === 0) {
+      setFormError('Please add at least one tip.');
+      return;
+    }
+
+    const prepared: Array<{ row: TipRow; staffId: string; amount: number }> = [];
+    for (let i = 0; i < tipRows.length; i += 1) {
+      const row = tipRows[i];
+      const staffId = row.staffId || branchStaff[0]?.id || '';
+      const amount = Number(row.amount);
+      if (!staffId) {
+        setFormError(`Tip #${i + 1}: Please select a staff member.`);
+        return;
+      }
+      if (!Number.isFinite(amount) || amount <= 0) {
+        setFormError(`Tip #${i + 1}: Please enter a valid tip amount greater than 0.`);
+        return;
+      }
+      prepared.push({ row, staffId, amount: roundMoney(amount) });
+    }
+
+    setSaving(true);
+    const savedIds = new Set<string>();
+    let savedTotal = 0;
+    try {
+      for (const item of prepared) {
+        await apiRequest('/api/tips', {
+          method: 'POST',
+          body: JSON.stringify({
+            branchId,
+            staffId: item.staffId,
+            tipDate,
+            amount: item.amount,
+          }),
+        });
+        savedIds.add(item.row.id);
+        savedTotal = roundMoney(savedTotal + item.amount);
+      }
+      const count = prepared.length;
+      await onSaved(
+        `${count} ${count === 1 ? 'tip' : 'tips'} (${formatINR(savedTotal)}) recorded for ${formatShortDate(tipDate)} and sent to Owner Dashboard.`,
+        true
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to save tips.';
+      if (savedIds.size > 0) {
+        setTipRows((prev) => prev.filter((r) => !savedIds.has(r.id)));
+        setFormError(`Saved ${savedIds.size} tip${savedIds.size === 1 ? '' : 's'}, then stopped: ${msg}`);
+        await onSaved(
+          `Saved ${savedIds.size} ${savedIds.size === 1 ? 'tip' : 'tips'} (${formatINR(savedTotal)}). Please retry the remaining entries.`,
+          false
+        );
+      } else {
+        setFormError(msg);
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitIncentives = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError(null);
+    if (incRows.length === 0) {
+      setFormError('Please add at least one package incentive.');
+      return;
+    }
+
+    const seenRefs = new Set<string>();
+    const prepared: Array<{
+      row: IncentiveRow;
+      staffId: string;
+      packageValue: number;
+      externalRefId: string | null;
+    }> = [];
+    for (let i = 0; i < incRows.length; i += 1) {
+      const row = incRows[i];
+      const staffId = row.staffId || branchStaff[0]?.id || '';
+      const packageValue = Number(row.packageValue);
+      const externalRefId = row.externalRefId.trim() || null;
+      if (!staffId) {
+        setFormError(`Incentive #${i + 1}: Please select a staff member.`);
+        return;
+      }
+      if (!Number.isFinite(packageValue) || packageValue <= 0) {
+        setFormError(`Incentive #${i + 1}: Please enter a valid package value greater than 0.`);
+        return;
+      }
+      if (externalRefId) {
+        const norm = externalRefId.toLowerCase();
+        if (seenRefs.has(norm)) {
+          setFormError(`Incentive #${i + 1}: Duplicate invoice number "${externalRefId}" in this batch.`);
+          return;
+        }
+        seenRefs.add(norm);
+      }
+      prepared.push({ row, staffId, packageValue: roundMoney(packageValue), externalRefId });
+    }
+
+    setSaving(true);
+    const savedIds = new Set<string>();
+    let savedIncTotal = 0;
+    try {
+      for (const item of prepared) {
+        await apiRequest('/api/package-incentives', {
+          method: 'POST',
+          body: JSON.stringify({
+            branchId,
+            staffId: item.staffId,
+            saleDate: incDate,
+            customerName: '',
+            packageName: '',
+            externalRefId: item.externalRefId,
+            packageValue: item.packageValue,
+            syncSource: item.externalRefId ? 'package_system' : 'manual',
+          }),
+        });
+        savedIds.add(item.row.id);
+        savedIncTotal = roundMoney(savedIncTotal + (item.packageValue * effectiveIncPct) / 100);
+      }
+      const count = prepared.length;
+      await onSaved(
+        `${count} package ${count === 1 ? 'incentive' : 'incentives'} (${formatINR(savedIncTotal, true)}) logged for ${formatShortDate(incDate)} and sent to Owner Dashboard.`,
+        true
+      );
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Unable to save incentives.';
+      if (savedIds.size > 0) {
+        setIncRows((prev) => prev.filter((r) => !savedIds.has(r.id)));
+        setFormError(`Saved ${savedIds.size} incentive${savedIds.size === 1 ? '' : 's'}, then stopped: ${msg}`);
+        await onSaved(
+          `Saved ${savedIds.size} ${savedIds.size === 1 ? 'incentive' : 'incentives'} (${formatINR(savedIncTotal, true)}). Please retry the remaining entries.`,
+          false
+        );
+      } else {
+        setFormError(msg);
+      }
     } finally {
       setSaving(false);
     }
@@ -382,7 +533,37 @@ export function ManagerTaskModals({
       : 0;
 
   const effectiveIncPct = 5;
-  const previewIncentiveAmount = ((Number(incForm.packageValue) || 0) * effectiveIncPct) / 100;
+  const totalExpensesPreview = useMemo(
+    () =>
+      roundMoney(
+        expenseRows.reduce((sum, r) => {
+          const n = Number(r.amount);
+          return sum + (Number.isFinite(n) && n > 0 ? n : 0);
+        }, 0)
+      ),
+    [expenseRows]
+  );
+  const totalTipsPreview = useMemo(
+    () =>
+      roundMoney(
+        tipRows.reduce((sum, r) => {
+          const n = Number(r.amount);
+          return sum + (Number.isFinite(n) && n > 0 ? n : 0);
+        }, 0)
+      ),
+    [tipRows]
+  );
+  const totalPackageValuePreview = useMemo(
+    () =>
+      roundMoney(
+        incRows.reduce((sum, r) => {
+          const n = Number(r.packageValue);
+          return sum + (Number.isFinite(n) && n > 0 ? n : 0);
+        }, 0)
+      ),
+    [incRows]
+  );
+  const totalIncentivePreview = roundMoney((totalPackageValuePreview * effectiveIncPct) / 100);
 
   const markedCount = branchStaff.filter((m) => attRecords.some((r) => r.staffId === m.id)).length;
 
@@ -615,13 +796,13 @@ export function ManagerTaskModals({
         </div>
       </Modal>
 
-      {/* 3. Add Expense Modal */}
+      {/* 3. Add Expenses Modal */}
       <Modal
         open={openTask === 'expenses'}
-        title="Add Expense"
-        description="Log daily branch expenses. Recorded entries appear immediately on the Owner Dashboard."
+        title="Add Expenses"
+        description="Enter a description for each daily branch expense. You can add multiple expenses in one submission."
         onClose={onClose}
-        maxWidthClass="max-w-lg"
+        maxWidthClass="max-w-2xl"
       >
         {managerCategories.length === 0 ? (
           <div className="space-y-4">
@@ -635,110 +816,169 @@ export function ManagerTaskModals({
             </div>
           </div>
         ) : (
-          <form onSubmit={submitExpense} className="space-y-4">
+          <form onSubmit={submitExpenses} className="space-y-4">
             {formError ? <NoticeBanner tone="error">{formError}</NoticeBanner> : null}
             <Field label="Expense Date" htmlFor="qm-exp-date">
               <input
                 id="qm-exp-date"
                 type="date"
                 required
-                value={expForm.expenseDate}
-                onChange={(e) => setExpForm((f) => ({ ...f, expenseDate: e.target.value }))}
+                value={expenseDate}
+                onChange={(e) => setExpenseDate(e.target.value)}
                 className={inputClass}
               />
             </Field>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Category" htmlFor="qm-exp-cat">
-                <select
-                  id="qm-exp-cat"
-                  required
-                  value={expForm.categoryId}
-                  onChange={(e) => setExpForm((f) => ({ ...f, categoryId: e.target.value }))}
-                  className={inputClass}
+
+            <div className="space-y-3 max-h-[48vh] overflow-y-auto pr-1">
+              {expenseRows.map((row, idx) => (
+                <div
+                  key={row.id}
+                  className="rounded-lg border border-[#E6E2D6] bg-[#FBF9F2] p-3.5 space-y-3"
                 >
-                  {managerCategories.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Payment Mode" htmlFor="qm-exp-mode">
-                <select
-                  id="qm-exp-mode"
-                  value={expForm.paymentMode}
-                  onChange={(e) =>
-                    setExpForm((f) => ({ ...f, paymentMode: e.target.value as PaymentMode }))
-                  }
-                  className={inputClass}
-                >
-                  <option value="Cash">Cash</option>
-                  <option value="UPI">UPI</option>
-                  <option value="Card">Card</option>
-                  <option value="Bank">Bank</option>
-                </select>
-              </Field>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#32545E]">
+                      Expense #{idx + 1}
+                    </span>
+                    {expenseRows.length > 1 ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpenseRows((prev) => prev.filter((item) => item.id !== row.id))
+                        }
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2]/60 cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Remove
+                      </button>
+                    ) : null}
+                  </div>
+                  <Field label="Description" htmlFor={`qm-exp-desc-${row.id}`}>
+                    <input
+                      id={`qm-exp-desc-${row.id}`}
+                      type="text"
+                      required
+                      maxLength={240}
+                      autoFocus={idx === 0}
+                      placeholder="e.g. Milk & water bottles"
+                      value={row.description}
+                      onChange={(e) =>
+                        setExpenseRows((prev) =>
+                          prev.map((item) =>
+                            item.id === row.id ? { ...item, description: e.target.value } : item
+                          )
+                        )
+                      }
+                      className={inputClass}
+                    />
+                  </Field>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <Field label="Amount (INR)" htmlFor={`qm-exp-amount-${row.id}`}>
+                      <input
+                        id={`qm-exp-amount-${row.id}`}
+                        type="number"
+                        inputMode="decimal"
+                        required
+                        min="0.01"
+                        step="0.01"
+                        placeholder="0"
+                        value={row.amount}
+                        onChange={(e) =>
+                          setExpenseRows((prev) =>
+                            prev.map((item) =>
+                              item.id === row.id ? { ...item, amount: e.target.value } : item
+                            )
+                          )
+                        }
+                        className={cn(inputClass, 'font-mono tabular-nums')}
+                      />
+                    </Field>
+                    <Field label="Payment Mode" htmlFor={`qm-exp-mode-${row.id}`}>
+                      <select
+                        id={`qm-exp-mode-${row.id}`}
+                        value={row.paymentMode}
+                        onChange={(e) =>
+                          setExpenseRows((prev) =>
+                            prev.map((item) =>
+                              item.id === row.id
+                                ? { ...item, paymentMode: e.target.value as PaymentMode }
+                                : item
+                            )
+                          )
+                        }
+                        className={inputClass}
+                      >
+                        <option value="Cash">Cash</option>
+                        <option value="UPI">UPI</option>
+                        <option value="Card">Card</option>
+                        <option value="Bank">Bank</option>
+                      </select>
+                    </Field>
+                  </div>
+                  <Field label="Bill Ref (optional)" htmlFor={`qm-exp-bill-${row.id}`}>
+                    <input
+                      id={`qm-exp-bill-${row.id}`}
+                      type="file"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        setExpenseRows((prev) =>
+                          prev.map((item) =>
+                            item.id === row.id
+                              ? {
+                                  ...item,
+                                  billAttachmentName: file ? file.name : item.billAttachmentName,
+                                }
+                              : item
+                          )
+                        );
+                      }}
+                      className="w-full text-xs text-[#475569] file:mr-3 file:rounded-md file:border file:border-[#CBD5E1] file:bg-white file:px-3 file:py-1.5 file:text-xs file:font-medium"
+                    />
+                  </Field>
+                </div>
+              ))}
             </div>
-            <Field label="Description" htmlFor="qm-exp-desc">
-              <input
-                id="qm-exp-desc"
-                type="text"
-                required
-                placeholder="e.g. Milk & water bottles"
-                value={expForm.description}
-                onChange={(e) => setExpForm((f) => ({ ...f, description: e.target.value }))}
-                className={inputClass}
-              />
-            </Field>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Amount (INR)" htmlFor="qm-exp-amount">
-                <input
-                  id="qm-exp-amount"
-                  type="number"
-                  inputMode="decimal"
-                  required
-                  min="1"
-                  step="0.01"
-                  autoFocus
-                  value={expForm.amount}
-                  onChange={(e) => setExpForm((f) => ({ ...f, amount: e.target.value }))}
-                  className={cn(inputClass, 'font-mono tabular-nums')}
-                />
-              </Field>
-              <Field label="Bill Ref (optional)" htmlFor="qm-exp-bill">
-                <input
-                  id="qm-exp-bill"
-                  type="file"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    setExpForm((f) => ({
-                      ...f,
-                      billAttachmentName: file ? file.name : f.billAttachmentName,
-                    }));
-                  }}
-                  className="w-full text-xs text-[#475569] file:mr-3 file:rounded-md file:border file:border-[#CBD5E1] file:bg-white file:px-3 file:py-2 file:text-xs file:font-medium"
-                />
-              </Field>
+
+            <button
+              type="button"
+              onClick={() => setExpenseRows((prev) => [...prev, createExpenseRow()])}
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#32545E]/40 bg-white px-3 py-2.5 text-xs font-medium text-[#32545E] hover:bg-[#EAF0F2] cursor-pointer transition-colors"
+            >
+              <Plus className="h-4 w-4" />
+              Add Another Expense
+            </button>
+
+            <div className="rounded-lg border border-[#BFD0D5] bg-[#EAF0F2] px-4 py-3 flex items-center justify-between text-xs">
+              <span className="text-[#27434B]">
+                Total ({expenseRows.length} {expenseRows.length === 1 ? 'expense' : 'expenses'})
+              </span>
+              <span className="font-mono text-sm font-semibold text-[#32545E] tabular-nums">
+                {formatINR(totalExpensesPreview, true)}
+              </span>
             </div>
+
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="secondary" onClick={onClose}>
                 Cancel
               </Button>
               <Button type="submit" disabled={saving}>
-                {saving ? 'Saving…' : 'Submit Expense'}
+                {saving
+                  ? 'Saving…'
+                  : expenseRows.length === 1
+                    ? 'Save Expense'
+                    : `Save ${expenseRows.length} Expenses`}
               </Button>
             </div>
           </form>
         )}
       </Modal>
 
-      {/* 4. Record Tip Modal */}
+      {/* 4. Record Tips Modal */}
       <Modal
         open={openTask === 'tips'}
-        title="Record Staff Tip"
-        description="Tips are tracked separately from salon revenue and appear on the Owner Dashboard."
+        title="Record Staff Tips"
+        description="Add one or more staff tips for the day. Tips are tracked separately from salon revenue and appear on the Owner Dashboard."
         onClose={onClose}
-        maxWidthClass="max-w-md"
+        maxWidthClass="max-w-xl"
       >
         {branchStaff.length === 0 ? (
           <div className="space-y-4">
@@ -752,66 +992,133 @@ export function ManagerTaskModals({
             </div>
           </div>
         ) : (
-          <form onSubmit={submitTip} className="space-y-4">
+          <form onSubmit={submitTips} className="space-y-4">
             {formError ? <NoticeBanner tone="error">{formError}</NoticeBanner> : null}
             <Field label="Date" htmlFor="qm-tip-date">
               <input
                 id="qm-tip-date"
                 type="date"
                 required
-                value={tipForm.tipDate}
-                onChange={(e) => setTipForm((f) => ({ ...f, tipDate: e.target.value }))}
+                value={tipDate}
+                onChange={(e) => setTipDate(e.target.value)}
                 className={inputClass}
               />
             </Field>
-            <Field label="Staff Member" htmlFor="qm-tip-staff">
-              <select
-                id="qm-tip-staff"
-                required
-                value={tipForm.staffId}
-                onChange={(e) => setTipForm((f) => ({ ...f, staffId: e.target.value }))}
-                className={inputClass}
-              >
-                {branchStaff.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.fullName}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <Field label="Tip Amount (INR)" htmlFor="qm-tip-amount">
-              <input
-                id="qm-tip-amount"
-                type="number"
-                inputMode="decimal"
-                required
-                min="1"
-                step="0.01"
-                autoFocus
-                value={tipForm.amount}
-                onChange={(e) => setTipForm((f) => ({ ...f, amount: e.target.value }))}
-                className={cn(inputClass, 'font-mono tabular-nums')}
-              />
-            </Field>
+
+            <div className="space-y-3 max-h-[48vh] overflow-y-auto pr-1">
+              {tipRows.map((row, idx) => (
+                <div
+                  key={row.id}
+                  className="rounded-lg border border-[#E6E2D6] bg-[#FBF9F2] p-3.5 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-[#32545E]">
+                      Tip #{idx + 1}
+                    </span>
+                    {tipRows.length > 1 ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTipRows((prev) => prev.filter((item) => item.id !== row.id))
+                        }
+                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2]/60 cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Remove
+                      </button>
+                    ) : null}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <Field label="Staff Member" htmlFor={`qm-tip-staff-${row.id}`}>
+                      <select
+                        id={`qm-tip-staff-${row.id}`}
+                        required
+                        value={row.staffId}
+                        onChange={(e) =>
+                          setTipRows((prev) =>
+                            prev.map((item) =>
+                              item.id === row.id ? { ...item, staffId: e.target.value } : item
+                            )
+                          )
+                        }
+                        className={inputClass}
+                      >
+                        {branchStaff.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.fullName}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    <Field label="Tip Amount (INR)" htmlFor={`qm-tip-amount-${row.id}`}>
+                      <input
+                        id={`qm-tip-amount-${row.id}`}
+                        type="number"
+                        inputMode="decimal"
+                        required
+                        min="0.01"
+                        step="0.01"
+                        autoFocus={idx === 0}
+                        placeholder="0"
+                        value={row.amount}
+                        onChange={(e) =>
+                          setTipRows((prev) =>
+                            prev.map((item) =>
+                              item.id === row.id ? { ...item, amount: e.target.value } : item
+                            )
+                          )
+                        }
+                        className={cn(inputClass, 'font-mono tabular-nums')}
+                      />
+                    </Field>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                setTipRows((prev) => [...prev, createTipRow(branchStaff[0]?.id ?? '')])
+              }
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#32545E]/40 bg-white px-3 py-2.5 text-xs font-medium text-[#32545E] hover:bg-[#EAF0F2] cursor-pointer transition-colors"
+            >
+              <Plus className="h-4 w-4" />
+              Add Another Tip
+            </button>
+
+            <div className="rounded-lg border border-[#BFD0D5] bg-[#EAF0F2] px-4 py-3 flex items-center justify-between text-xs">
+              <span className="text-[#27434B]">
+                Total ({tipRows.length} {tipRows.length === 1 ? 'tip' : 'tips'})
+              </span>
+              <span className="font-mono text-sm font-semibold text-[#32545E] tabular-nums">
+                {formatINR(totalTipsPreview, true)}
+              </span>
+            </div>
+
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="secondary" onClick={onClose}>
                 Cancel
               </Button>
               <Button type="submit" disabled={saving}>
-                {saving ? 'Saving…' : 'Submit Tip'}
+                {saving
+                  ? 'Saving…'
+                  : tipRows.length === 1
+                    ? 'Save Tip'
+                    : `Save ${tipRows.length} Tips`}
               </Button>
             </div>
           </form>
         )}
       </Modal>
 
-      {/* 5. Log Package Incentive Modal */}
+      {/* 5. Log Package Incentives Modal */}
       <Modal
         open={openTask === 'incentives'}
-        title="Log Package Incentive"
-        description="Calculated at 5% for all staff and recorded on the Owner Dashboard."
+        title="Log Package Incentives"
+        description="Add one or more package sales. Incentives are calculated at 5% for all staff and recorded on the Owner Dashboard."
         onClose={onClose}
-        maxWidthClass="max-w-lg"
+        maxWidthClass="max-w-2xl"
       >
         {branchStaff.length === 0 ? (
           <div className="space-y-4">
@@ -825,73 +1132,152 @@ export function ManagerTaskModals({
             </div>
           </div>
         ) : (
-          <form onSubmit={submitIncentive} className="space-y-4">
+          <form onSubmit={submitIncentives} className="space-y-4">
             {formError ? <NoticeBanner tone="error">{formError}</NoticeBanner> : null}
             <Field label="Package Sale Date" htmlFor="qm-inc-date">
               <input
                 id="qm-inc-date"
                 type="date"
                 required
-                value={incForm.saleDate}
-                onChange={(e) => setIncForm((f) => ({ ...f, saleDate: e.target.value }))}
+                value={incDate}
+                onChange={(e) => setIncDate(e.target.value)}
                 className={inputClass}
               />
             </Field>
-            <Field label="Staff Member" htmlFor="qm-inc-staff">
-              <select
-                id="qm-inc-staff"
-                required
-                value={incForm.staffId}
-                onChange={(e) => setIncForm((f) => ({ ...f, staffId: e.target.value }))}
-                className={inputClass}
-              >
-                {branchStaff.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.fullName}
-                  </option>
-                ))}
-              </select>
-            </Field>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Package Value (INR)" htmlFor="qm-inc-val">
-                <input
-                  id="qm-inc-val"
-                  type="number"
-                  inputMode="decimal"
-                  required
-                  min="1"
-                  step="0.01"
-                  autoFocus
-                  value={incForm.packageValue}
-                  onChange={(e) => setIncForm((f) => ({ ...f, packageValue: e.target.value }))}
-                  className={cn(inputClass, 'font-mono tabular-nums')}
-                />
-              </Field>
-              <Field label="Invoice No (optional)" htmlFor="qm-inc-ref" hint="Prevents duplicate entries">
-                <input
-                  id="qm-inc-ref"
-                  type="text"
-                  placeholder="e.g. INV-2026-1045"
-                  value={incForm.externalRefId}
-                  onChange={(e) => setIncForm((f) => ({ ...f, externalRefId: e.target.value }))}
-                  className={cn(inputClass, 'font-mono')}
-                />
-              </Field>
+
+            <div className="space-y-3 max-h-[48vh] overflow-y-auto pr-1">
+              {incRows.map((row, idx) => {
+                const val = Number(row.packageValue);
+                const rowIncentive =
+                  Number.isFinite(val) && val > 0 ? roundMoney((val * effectiveIncPct) / 100) : 0;
+                return (
+                  <div
+                    key={row.id}
+                    className="rounded-lg border border-[#E6E2D6] bg-[#FBF9F2] p-3.5 space-y-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs font-semibold text-[#32545E]">
+                          Incentive #{idx + 1}
+                        </span>
+                        {rowIncentive > 0 ? (
+                          <span className="text-[11px] font-mono text-[#27434B]">
+                            ({effectiveIncPct}% = {formatINR(rowIncentive, true)})
+                          </span>
+                        ) : null}
+                      </div>
+                      {incRows.length > 1 ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setIncRows((prev) => prev.filter((item) => item.id !== row.id))
+                          }
+                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-[#B91C1C] hover:bg-[#FEE2E2]/60 cursor-pointer transition-colors"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Remove
+                        </button>
+                      ) : null}
+                    </div>
+                    <Field label="Staff Member" htmlFor={`qm-inc-staff-${row.id}`}>
+                      <select
+                        id={`qm-inc-staff-${row.id}`}
+                        required
+                        value={row.staffId}
+                        onChange={(e) =>
+                          setIncRows((prev) =>
+                            prev.map((item) =>
+                              item.id === row.id ? { ...item, staffId: e.target.value } : item
+                            )
+                          )
+                        }
+                        className={inputClass}
+                      >
+                        {branchStaff.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.fullName}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <Field label="Package Value (INR)" htmlFor={`qm-inc-val-${row.id}`}>
+                        <input
+                          id={`qm-inc-val-${row.id}`}
+                          type="number"
+                          inputMode="decimal"
+                          required
+                          min="0.01"
+                          step="0.01"
+                          autoFocus={idx === 0}
+                          placeholder="0"
+                          value={row.packageValue}
+                          onChange={(e) =>
+                            setIncRows((prev) =>
+                              prev.map((item) =>
+                                item.id === row.id ? { ...item, packageValue: e.target.value } : item
+                              )
+                            )
+                          }
+                          className={cn(inputClass, 'font-mono tabular-nums')}
+                        />
+                      </Field>
+                      <Field
+                        label="Invoice No (optional)"
+                        htmlFor={`qm-inc-ref-${row.id}`}
+                        hint="Prevents duplicate entries"
+                      >
+                        <input
+                          id={`qm-inc-ref-${row.id}`}
+                          type="text"
+                          placeholder="e.g. INV-2026-1045"
+                          value={row.externalRefId}
+                          onChange={(e) =>
+                            setIncRows((prev) =>
+                              prev.map((item) =>
+                                item.id === row.id ? { ...item, externalRefId: e.target.value } : item
+                              )
+                            )
+                          }
+                          className={cn(inputClass, 'font-mono')}
+                        />
+                      </Field>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                setIncRows((prev) => [...prev, createIncentiveRow(branchStaff[0]?.id ?? '')])
+              }
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#32545E]/40 bg-white px-3 py-2.5 text-xs font-medium text-[#32545E] hover:bg-[#EAF0F2] cursor-pointer transition-colors"
+            >
+              <Plus className="h-4 w-4" />
+              Add Another Incentive
+            </button>
+
             <div className="rounded-lg border border-[#BFD0D5] bg-[#EAF0F2] px-4 py-3 flex items-center justify-between text-xs">
               <span className="text-[#27434B]">
-                Incentive ({effectiveIncPct}% of {formatINR(Number(incForm.packageValue) || 0)})
+                Total Incentive ({effectiveIncPct}% of {formatINR(totalPackageValuePreview)})
               </span>
               <span className="font-mono text-sm font-semibold text-[#32545E] tabular-nums">
-                {formatINR(previewIncentiveAmount, true)}
+                {formatINR(totalIncentivePreview, true)}
               </span>
             </div>
+
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="secondary" onClick={onClose}>
                 Cancel
               </Button>
               <Button type="submit" disabled={saving}>
-                {saving ? 'Saving…' : 'Submit Incentive'}
+                {saving
+                  ? 'Saving…'
+                  : incRows.length === 1
+                    ? 'Save Incentive'
+                    : `Save ${incRows.length} Incentives`}
               </Button>
             </div>
           </form>

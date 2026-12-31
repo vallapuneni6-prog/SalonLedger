@@ -17,6 +17,50 @@ export const auth = getAuth(app);
 export const FIREBASE_PROJECT_ID = firebaseConfig.projectId;
 export const FIRESTORE_DATABASE_ID = firebaseConfig.firestoreDatabaseId;
 
+export const MANAGER_AUTH_DOMAIN = 'manager.salonledger.app';
+const MANAGER_USERNAME_RE = /^[a-z0-9][a-z0-9._-]{2,31}$/;
+
+export function normalizeManagerUsername(raw: string): string {
+  return raw.trim().toLowerCase().replace(/^@+/, '');
+}
+
+export function isValidManagerUsername(raw: string): boolean {
+  return MANAGER_USERNAME_RE.test(normalizeManagerUsername(raw));
+}
+
+export function isSyntheticManagerEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return email.trim().toLowerCase().endsWith(`@${MANAGER_AUTH_DOMAIN}`);
+}
+
+export function managerUsernameToAuthEmail(username: string): string {
+  return `${normalizeManagerUsername(username)}@${MANAGER_AUTH_DOMAIN}`;
+}
+
+export function authEmailToManagerUsername(email: string): string {
+  const lower = email.trim().toLowerCase();
+  if (isSyntheticManagerEmail(lower)) {
+    return lower.slice(0, -(MANAGER_AUTH_DOMAIN.length + 1));
+  }
+  return lower;
+}
+
+export function resolveManagerLoginIdentifier(input: string): string {
+  const trimmed = input.trim().toLowerCase();
+  if (trimmed.includes('@')) return trimmed;
+  return managerUsernameToAuthEmail(trimmed);
+}
+
+export function formatLoginLabel(user: { role: string; username?: string; email: string }): string {
+  if (user.role === 'MANAGER') {
+    if (isSyntheticManagerEmail(user.email)) {
+      return user.username || authEmailToManagerUsername(user.email);
+    }
+    return user.username ? `${user.username} · ${user.email}` : user.email;
+  }
+  return user.email;
+}
+
 function getSecondaryAuth() {
   const name = 'salonledger-manager-provisioning';
   const secondaryApp = getApps().find((a) => a.name === name) ?? initializeApp(firebaseConfig, name);
@@ -35,11 +79,11 @@ export function formatFirebaseAuthError(err: unknown, fallback: string): string 
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return 'Invalid email or password. Please check your credentials and try again.';
+      return 'Invalid username/email or password. Please check your credentials and try again.';
     case 'auth/invalid-email':
-      return 'Please enter a valid email address.';
+      return 'Please enter a valid username or email address.';
     case 'auth/email-already-in-use':
-      return 'An account with this email already exists. Please sign in instead or reset your password.';
+      return 'An account with this username or email already exists.';
     case 'auth/weak-password':
       return 'Password must be at least 6 characters long.';
     case 'auth/too-many-requests':
@@ -54,16 +98,17 @@ export function formatFirebaseAuthError(err: unknown, fallback: string): string 
 }
 
 /**
- * Provisions a Firebase Auth Email/Password login for a branch manager using an
- * isolated secondary Firebase App instance so the Owner stays signed in.
+ * Provisions a Firebase Auth login for a branch manager using an isolated
+ * secondary Firebase App instance so the Owner stays signed in.
  */
 export async function createManagerAuthAccount(
-  email: string,
+  authEmailOrUsername: string,
   password: string
 ): Promise<'created' | 'already-exists'> {
   const secondaryAuth = getSecondaryAuth();
+  const authEmail = resolveManagerLoginIdentifier(authEmailOrUsername);
   try {
-    await createUserWithEmailAndPassword(secondaryAuth, email.trim().toLowerCase(), password);
+    await createUserWithEmailAndPassword(secondaryAuth, authEmail, password);
     await signOut(secondaryAuth);
     return 'created';
   } catch (err) {

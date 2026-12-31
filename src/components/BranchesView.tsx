@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Edit3, KeyRound, Link2, Plus, Trash2, UserPlus, Wallet } from 'lucide-react';
 import type { Branch, MonthlyOpeningBalance, User } from '../types.ts';
-import { sendAccountPasswordReset } from '../firebase.ts';
+import { isSyntheticManagerEmail, sendAccountPasswordReset } from '../firebase.ts';
 import { apiRequest } from '../lib/api.ts';
 import { currentMonthKey, formatINR } from '../lib/format.ts';
 import { Button, ConfirmDialog, NoticeBanner, Surface } from './ui.tsx';
@@ -128,7 +128,7 @@ export function BranchesView({
         <div>
           <h2 className="text-lg font-semibold text-[#0F172A]">Branches &amp; Managers</h2>
           <p className="text-xs text-[#64748B]">
-            Add salon branches with targets, then create individual email &amp; password logins for each branch manager.
+            Add salon branches with targets, then create individual username &amp; password logins for each branch manager.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -249,7 +249,7 @@ export function BranchesView({
         <div className="px-5 py-4 border-b border-[#E6E2D6]">
           <h3 className="text-sm font-semibold text-[#0F172A]">Branch Managers</h3>
           <p className="text-xs text-[#64748B]">
-            Each manager signs in on the separate Manager Login portal ({`${typeof window !== 'undefined' ? window.location.origin : ''}/#manager`}) with their own email and password.
+            Each manager signs in on the Manager Login screen ({`${typeof window !== 'undefined' ? window.location.origin : ''}/#manager`}) with their username and password.
           </p>
         </div>
         {managers.length === 0 ? (
@@ -261,7 +261,7 @@ export function BranchesView({
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[#E6E2D6] bg-[#FBF9F2] text-xs font-medium text-[#64748B]">
-                  <th className="px-5 py-3">Name &amp; Login Email</th>
+                  <th className="px-5 py-3">Name &amp; Username</th>
                   <th className="px-4 py-3">Mobile</th>
                   <th className="px-4 py-3">Branch</th>
                   <th className="px-4 py-3 text-right">Salary</th>
@@ -276,11 +276,15 @@ export function BranchesView({
                     .map((id) => branches.find((b) => b.id === id))
                     .filter((b): b is Branch => Boolean(b));
                   const syncedTarget = assignedBranches.reduce((sum, b) => sum + (b.target ?? 0), 0);
+                  const hasRealEmail = !isSyntheticManagerEmail(m.email);
                   return (
                     <tr key={m.id} className="hover:bg-[#FBF9F2]">
                       <td className="px-5 py-3">
                         <div className="font-medium text-[#0F172A] whitespace-nowrap">{m.fullName}</div>
-                        <div className="text-xs font-mono text-[#64748B]">{m.email}</div>
+                        <div className="text-xs font-mono text-[#64748B]">
+                          {m.username || (hasRealEmail ? m.email : '—')}
+                          {hasRealEmail && m.username ? ` · ${m.email}` : ''}
+                        </div>
                       </td>
                       <td className="px-4 py-3 text-xs font-mono text-[#475569] whitespace-nowrap">
                         {m.mobile || '—'}
@@ -301,16 +305,18 @@ export function BranchesView({
                       </td>
                       <td className="px-5 py-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-2">
-                          <Button
-                            size="sm"
-                            variant="secondary"
-                            disabled={sendingResetId === m.id}
-                            onClick={() => handleSendResetEmail(m)}
-                            title="Send password reset email"
-                          >
-                            <KeyRound className="h-3.5 w-3.5" />
-                            {sendingResetId === m.id ? 'Sending…' : 'Reset Password'}
-                          </Button>
+                          {hasRealEmail ? (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              disabled={sendingResetId === m.id}
+                              onClick={() => handleSendResetEmail(m)}
+                              title="Send password reset email"
+                            >
+                              <KeyRound className="h-3.5 w-3.5" />
+                              {sendingResetId === m.id ? 'Sending…' : 'Reset Password'}
+                            </Button>
+                          ) : null}
                           <Button
                             size="sm"
                             variant="secondary"

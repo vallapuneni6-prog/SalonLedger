@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import type { AppSection, User } from '../types.ts';
+import { formatLoginLabel } from '../firebase.ts';
 import { cn } from '../lib/utils.ts';
 import { Button } from './ui.tsx';
 
@@ -162,7 +163,7 @@ export function AppShell({
           <div className="text-xs">
             <p className="font-medium text-[#0F172A] truncate">{user.fullName}</p>
             <p className="text-[#64748B] truncate">
-              {user.role === 'OWNER' ? 'Owner' : 'Branch Manager'} · {user.email}
+              {user.role === 'OWNER' ? 'Owner' : 'Branch Manager'} · {formatLoginLabel(user)}
             </p>
           </div>
           <button
@@ -305,7 +306,7 @@ export function AppShell({
             <div className="border-t border-[#E6E2D6] bg-[#FBF9F2] p-4 space-y-2.5">
               <div className="text-xs">
                 <p className="font-medium text-[#0F172A]">{user.fullName}</p>
-                <p className="text-[#64748B]">{user.role} · {user.email}</p>
+                <p className="text-[#64748B]">{user.role === 'OWNER' ? 'Owner' : 'Branch Manager'} · {formatLoginLabel(user)}</p>
               </div>
               <Button size="sm" variant="secondary" className="w-full" onClick={onSignOut}>
                 Sign out

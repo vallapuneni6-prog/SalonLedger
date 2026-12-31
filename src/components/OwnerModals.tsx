@@ -1,7 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import type { Branch, MonthlyOpeningBalance, User } from '../types.ts';
-import { createManagerAuthAccount } from '../firebase.ts';
+import {
+  createManagerAuthAccount,
+  isSyntheticManagerEmail,
+  isValidManagerUsername,
+  managerUsernameToAuthEmail,
+  normalizeManagerUsername,
+} from '../firebase.ts';
 import { apiRequest } from '../lib/api.ts';
 import { currentMonthKey, formatINR } from '../lib/format.ts';
 import { Button, Field, inputClass, Modal, NoticeBanner } from './ui.tsx';
@@ -146,6 +152,7 @@ export function ManagerFormModal({
   onSaved: (message: string) => Promise<void>;
 }) {
   const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -157,6 +164,9 @@ export function ManagerFormModal({
   const [error, setError] = useState<string | null>(null);
 
   const activeBranches = branches.filter((b) => b.isActive || b.id === branchId);
+  const editingUsesSyntheticEmail = Boolean(
+    editingManager && isSyntheticManagerEmail(editingManager.email)
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -165,13 +175,15 @@ export function ManagerFormModal({
     setShowPassword(false);
     if (editingManager) {
       setFullName(editingManager.fullName);
-      setEmail(editingManager.email);
+      setUsername(editingManager.username ?? '');
+      setEmail(isSyntheticManagerEmail(editingManager.email) ? '' : editingManager.email);
       setMobile(editingManager.mobile ?? '');
       setSalary(editingManager.salary !== undefined ? String(editingManager.salary) : '');
       setBranchId(editingManager.branchIds[0] ?? branches[0]?.id ?? '');
       setIsActive(editingManager.isActive);
     } else {
       setFullName('');
+      setUsername('');
       setEmail('');
       setMobile('');
       setSalary('');
@@ -194,9 +206,9 @@ export function ManagerFormModal({
         setSaving(false);
         return;
       }
-      const normalizedEmail = email.trim().toLowerCase();
-      if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-        setError('Please enter a valid login email address for this manager.');
+      const optionalEmail = email.trim().toLowerCase();
+      if (optionalEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(optionalEmail)) {
+        setError('Please enter a valid optional email address, or leave it blank.');
         setSaving(false);
         return;
       }
@@ -211,7 +223,7 @@ export function ManagerFormModal({
           method: 'PATCH',
           body: JSON.stringify({
             fullName: fullName.trim(),
-            email: normalizedEmail,
+            email: optionalEmail || undefined,
             mobile: mobile.trim(),
             salary: numericSalary,
             branchIds: [branchId],
@@ -219,21 +231,29 @@ export function ManagerFormModal({
           }),
         });
         await onSaved(
-          `Updated manager ${fullName.trim()} (${normalizedEmail}) — ${selectedBranch?.name ?? 'Branch'}.`
+          `Updated manager ${fullName.trim()} (${editingManager.username || optionalEmail || editingManager.email}) — ${selectedBranch?.name ?? 'Branch'}.`
         );
         onClose();
       } else {
+        const cleanUsername = normalizeManagerUsername(username);
+        if (!isValidManagerUsername(cleanUsername)) {
+          setError('Username must be 3–32 characters using lowercase letters, numbers, dots, underscores, or hyphens.');
+          setSaving(false);
+          return;
+        }
         if (password.length < 6) {
           setError('Please set a login password of at least 6 characters for this manager.');
           setSaving(false);
           return;
         }
-        const authStatus = await createManagerAuthAccount(normalizedEmail, password);
+        const authEmail = managerUsernameToAuthEmail(cleanUsername);
+        const authStatus = await createManagerAuthAccount(authEmail, password);
         await apiRequest<{ user: User }>('/api/users', {
           method: 'POST',
           body: JSON.stringify({
             fullName: fullName.trim(),
-            email: normalizedEmail,
+            username: cleanUsername,
+            contactEmail: optionalEmail,
             mobile: mobile.trim(),
             salary: numericSalary,
             role: 'MANAGER',
@@ -242,8 +262,8 @@ export function ManagerFormModal({
         });
         await onSaved(
           authStatus === 'already-exists'
-            ? `Added manager ${fullName.trim()} (${normalizedEmail}). Login already existed—use "Reset Password" if they need a new password.`
-            : `Added manager ${fullName.trim()} (${normalizedEmail}). Share their email, password, and the Manager Login link (#manager).`
+            ? `Added manager ${fullName.trim()} (Username: ${cleanUsername}). Login already existed with that username.`
+            : `Added manager ${fullName.trim()} — Username: ${cleanUsername}. Share the username, password, and Manager Login link (#manager).`
         );
         onClose();
       }
@@ -258,7 +278,7 @@ export function ManagerFormModal({
     <Modal
       open={open}
       title={editingManager ? `Edit Manager — ${editingManager.fullName}` : 'Add Manager'}
-      description="Create an individual email & password login for the branch manager."
+      description="Create an individual username & password login for the branch manager. Email is optional."
       onClose={onClose}
       maxWidthClass="max-w-md"
     >
@@ -280,54 +300,93 @@ export function ManagerFormModal({
             className={inputClass}
           />
         </Field>
+        {!editingManager ? (
+          <>
+            <Field
+              label="Username"
+              htmlFor="om-mgr-username"
+              hint="3–32 chars (letters, numbers, . _ -). Used on the Manager Login screen."
+            >
+              <input
+                id="om-mgr-username"
+                type="text"
+                required
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="e.g. madinaguda"
+                className={`${inputClass} font-mono`}
+              />
+            </Field>
+            <Field
+              label="Login Password"
+              htmlFor="om-mgr-password"
+              hint="Minimum 6 characters. Share this securely with the manager."
+            >
+              <div className="relative">
+                <input
+                  id="om-mgr-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Set initial password"
+                  className={`${inputClass} pr-10 font-mono`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+            </Field>
+          </>
+        ) : (
+          <Field
+            label="Login Username"
+            htmlFor="om-mgr-username-ro"
+            hint="Login ID is fixed for this account. To change it, delete and re-add the manager."
+          >
+            <input
+              id="om-mgr-username-ro"
+              type="text"
+              readOnly
+              value={editingUsesSyntheticEmail ? (editingManager.username || editingManager.email) : editingManager.email}
+              className={`${inputClass} font-mono bg-[#FBF9F2] text-[#334155] cursor-not-allowed`}
+            />
+          </Field>
+        )}
         <Field
-          label="Login Email"
+          label="Email (optional)"
           htmlFor="om-mgr-email"
-          hint="The manager uses this email on the Manager Login screen."
+          hint={
+            editingManager && !editingUsesSyntheticEmail
+              ? 'Used as login email for this legacy account.'
+              : 'Optional contact email — not required for manager sign-in.'
+          }
         >
           <input
             id="om-mgr-email"
             type="email"
-            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="e.g. rahul.sharma@salon.com"
+            placeholder="Optional (e.g. rahul@salon.com)"
             className={`${inputClass} font-mono`}
+            disabled={Boolean(editingManager && !editingUsesSyntheticEmail)}
           />
         </Field>
-        {!editingManager ? (
-          <Field
-            label="Login Password"
-            htmlFor="om-mgr-password"
-            hint="Minimum 6 characters. Share this securely with the manager."
-          >
-            <div className="relative">
-              <input
-                id="om-mgr-password"
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={6}
-                autoComplete="new-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Set initial password"
-                className={`${inputClass} pr-10 font-mono`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A] cursor-pointer"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
-          </Field>
-        ) : (
+        {editingManager && !editingUsesSyntheticEmail ? (
           <p className="rounded-lg bg-[#FBF9F2] border border-[#E6E2D6] px-3 py-2 text-[11px] text-[#475569]">
             To change this manager&rsquo;s password, click <strong>Reset Password</strong> next to their name in the Branch Managers table.
           </p>
-        )}
+        ) : null}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <Field label="Mobile" htmlFor="om-mgr-mobile">
             <input
